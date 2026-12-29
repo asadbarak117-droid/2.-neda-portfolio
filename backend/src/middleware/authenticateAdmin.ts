@@ -52,16 +52,35 @@ export const authenticateAdmin = async (
       }
 
       payload = verified;
+
+      // Backward compatibility for existing version-0 test tokens
+      const tokenVersion = payload.tokenVersion ?? 0;
+
+      if (
+        typeof tokenVersion !== "number" ||
+        !Number.isSafeInteger(tokenVersion) ||
+        tokenVersion < 0
+      ) {
+        clearAuthCookie(res);
+        sendError(res, "Invalid authentication token.", 401);
+        return;
+      }
     } catch {
       clearAuthCookie(res);
       sendError(res, "Invalid or expired session.", 401);
       return;
     }
 
-    // Check the admin account directly in the database
+    // Read the current administrator and token version
     const result = await pool.query(
       `
-        SELECT id, full_name, email, role, is_active
+        SELECT
+          id,
+          full_name,
+          email,
+          role,
+          is_active,
+          token_version
         FROM admin_users
         WHERE id = $1
         LIMIT 1
@@ -81,7 +100,20 @@ export const authenticateAdmin = async (
       return;
     }
 
-    // Attach authenticated admin to the request
+    // Reject tokens issued before the latest logout
+    const currentTokenVersion = Number(admin.token_version);
+    const requestTokenVersion = payload.tokenVersion ?? 0;
+
+    if (
+      !Number.isSafeInteger(currentTokenVersion) ||
+      currentTokenVersion !== requestTokenVersion
+    ) {
+      clearAuthCookie(res);
+      sendError(res, "Session has been revoked.", 401);
+      return;
+    }
+
+    // Attach authenticated admin to request
     req.admin = {
       id: String(admin.id),
       fullName: admin.full_name,

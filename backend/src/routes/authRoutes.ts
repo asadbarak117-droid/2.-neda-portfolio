@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 
 import {
   loginAdmin,
@@ -12,13 +13,26 @@ import { loginSchema } from "../utils/schemas/authSchema";
 
 const router = Router();
 
-// Admin Login
-router.post("/login", validate(loginSchema), loginAdmin);
+// Dedicated Login Rate Limiter
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again later.",
+  },
+});
 
-// Get Current Admin (Protected)
+// Admin Login
+router.post("/login", loginLimiter, validate(loginSchema), loginAdmin);
+
+// Get Current Admin
 router.get("/me", authenticateAdmin, getCurrentAdmin);
 
-// Admin Logout
-router.post("/logout", logoutAdmin);
+// Logout and revoke all existing sessions
+router.post("/logout", authenticateAdmin, logoutAdmin);
 
 export default router;

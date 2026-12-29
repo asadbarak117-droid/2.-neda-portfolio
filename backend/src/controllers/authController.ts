@@ -18,11 +18,20 @@ const getJwtSecret = (): string => {
   return secret;
 };
 
+const clearAuthCookie = (res: Response): void => {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+  });
+};
+
 // Login Admin
 export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
   const { email, password } = req.body;
 
-  // Find admin by email
+  // Find administrator
   const result = await pool.query(
     `
         SELECT
@@ -31,7 +40,8 @@ export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
           email,
           password_hash,
           role,
-          is_active
+          is_active,
+          token_version
         FROM admin_users
         WHERE email = $1
         LIMIT 1
@@ -41,7 +51,6 @@ export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
 
   const admin = result.rows[0];
 
-  // Check admin account
   if (!admin || !admin.is_active) {
     return sendError(res, "Invalid email or password.", 401);
   }
@@ -53,12 +62,25 @@ export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
     return sendError(res, "Invalid email or password.", 401);
   }
 
-  // Create JWT
-  const token = jwt.sign({ role: admin.role }, getJwtSecret(), {
-    subject: String(admin.id),
-    expiresIn: "8h",
-    algorithm: "HS256",
-  });
+  const tokenVersion = Number(admin.token_version);
+
+  if (!Number.isSafeInteger(tokenVersion) || tokenVersion < 0) {
+    throw new Error("Invalid administrator token version.");
+  }
+
+  // Create JWT with current token version
+  const token = jwt.sign(
+    {
+      role: admin.role,
+      tokenVersion,
+    },
+    getJwtSecret(),
+    {
+      subject: String(admin.id),
+      expiresIn: "8h",
+      algorithm: "HS256",
+    },
+  );
 
   // Update last login
   await pool.query(
@@ -72,7 +94,7 @@ export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
     [admin.id],
   );
 
-  // Store token in HTTP-only cookie
+  // Store JWT in HTTP-only cookie
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -81,7 +103,6 @@ export const loginAdmin = asyncHandler(async (req: Request, res: Response) => {
     path: "/",
   });
 
-  // Return admin information
   sendSuccess(res, "Login successful.", {
     admin: {
       id: admin.id,
@@ -105,16 +126,31 @@ export const getCurrentAdmin = asyncHandler(
   },
 );
 
-// Logout Admin
-export const logoutAdmin = asyncHandler(
-  async (_req: Request, res: Response) => {
-    res.clearCookie(COOKIE_NAME, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-    });
+// Logout Admin and revoke existing tokens
+export const logoutAdmin = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.admin) {
+    clearAuthCookie(res);
 
-    sendSuccess(res, "Logout successful.");
-  },
-);
+    return sendError(res, "Authentication required.", 401);
+  }
+
+  // Increment token version to revoke previous JWTs
+  await pool.query(
+    `
+        UPDATE admin_users
+        SET
+          token_version = token_version + 1,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1
+      `,
+    [req.admin.id],
+  );
+
+  // Clear browser cookie
+  clearAuthCookie(res);
+
+  sendSuccess(
+    res,
+    "Logout successful. All previous sessions have been revoked.",
+  );
+});
