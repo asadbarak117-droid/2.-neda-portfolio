@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { apiRequest } from "../lib/api";
+import "./About.css";
 
 import {
   UserRound,
@@ -31,6 +32,7 @@ import {
 
 // ------------------------------------------------------
 // COLORS
+// Original colors preserved + red and snow white accents
 // ------------------------------------------------------
 
 const C = {
@@ -41,6 +43,8 @@ const C = {
   dark: "#263746",
   muted: "#657786",
   white: "#FFFFFF",
+  red: "#D95757",
+  snow: "#FFFAFA",
 };
 
 // ------------------------------------------------------
@@ -71,7 +75,18 @@ const ICONS = {
 };
 
 function getIcon(name, fallback = Code2) {
-  return ICONS[name] || fallback;
+  if (!name || typeof name !== "string") return fallback;
+
+  const normalized = name
+    .trim()
+    .replace(/[-_\s]/g, "")
+    .toLowerCase();
+
+  const matchedKey = Object.keys(ICONS).find(
+    (key) => key.toLowerCase() === normalized,
+  );
+
+  return matchedKey ? ICONS[matchedKey] : fallback;
 }
 
 // ------------------------------------------------------
@@ -79,19 +94,35 @@ function getIcon(name, fallback = Code2) {
 // ------------------------------------------------------
 
 function getResponseData(response) {
-  return response?.data?.data ?? response?.data ?? response ?? {};
+  const body = response?.data ?? response;
+  return body?.data ?? body ?? {};
 }
 
 function parseContent(value) {
   if (!value) return {};
 
-  if (typeof value === "object") return value;
-
-  try {
-    return JSON.parse(value);
-  } catch {
-    return {};
+  if (typeof value === "object" && !Array.isArray(value)) {
+    return value;
   }
+
+  if (typeof value === "string") {
+    try {
+      const parsed = JSON.parse(value);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
+
+function isVisible(section) {
+  const value = section?.is_visible;
+
+  if (value === undefined || value === null) return true;
+
+  return value === true || value === 1 || value === "1" || value === "true";
 }
 
 const reveal = {
@@ -99,7 +130,10 @@ const reveal = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.65, ease: "easeOut" },
+    transition: {
+      duration: 0.65,
+      ease: "easeOut",
+    },
   },
 };
 
@@ -132,6 +166,28 @@ function LinkedinIcon({ size = 18 }) {
     >
       <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.5H4.98V9h2.95v9.5ZM6.45 7.7a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.05 10.8h-2.94v-4.62c0-1.1-.02-2.51-1.53-2.51-1.53 0-1.77 1.2-1.77 2.43v4.7H9.32V9h2.82v1.3h.04c.39-.74 1.35-1.52 2.78-1.52 2.98 0 3.54 1.96 3.54 4.5v5.22Z" />
     </svg>
+  );
+}
+
+// ------------------------------------------------------
+// WINTER SANTA DECORATION
+// ------------------------------------------------------
+
+function WinterSanta() {
+  return (
+    <div className="winter-santa" aria-label="Santa and snow decoration">
+      <div className="snow-ring">
+        <span>❄</span>
+        <span>❄</span>
+        <span>❄</span>
+        <span>❄</span>
+      </div>
+
+      <div className="santa-icon">🎅</div>
+
+      <span className="winter-snow snow-one">❄</span>
+      <span className="winter-snow snow-two">❄</span>
+    </div>
   );
 }
 
@@ -180,14 +236,14 @@ function SocialLinks({ github, linkedin }) {
 function SectionHeading({ eyebrow, title, description }) {
   return (
     <motion.div variants={reveal} className="mb-14 max-w-2xl">
-      <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/20 bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-[#619DC6] shadow-sm">
-        <Sparkles size={14} />
+      <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/20 bg-[#FFFAFA] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-[#619DC6] shadow-sm">
+        <Sparkles size={14} className="text-[#D95757]" />
         {eyebrow}
       </div>
 
       <h2 className="text-3xl font-black leading-tight tracking-tight sm:text-5xl">
         {title}
-        <span className="text-[#619DC6]">.</span>
+        <span className="text-[#D95757]">.</span>
       </h2>
 
       <p className="mt-5 max-w-xl text-base leading-8 text-[#657786]">
@@ -197,7 +253,7 @@ function SectionHeading({ eyebrow, title, description }) {
       <div className="mt-7 flex items-center gap-2">
         <span className="h-1.5 w-12 rounded-full bg-[#F4BAA3]" />
         <span className="h-1.5 w-5 rounded-full bg-[#A6C8E2]" />
-        <span className="h-1.5 w-2 rounded-full bg-[#619DC6]" />
+        <span className="h-1.5 w-2 rounded-full bg-[#D95757]" />
       </div>
     </motion.div>
   );
@@ -213,7 +269,7 @@ export default function About() {
   const [error, setError] = useState("");
 
   // ----------------------------------------------------
-  // LOAD ABOUT PAGE FROM DATABASE
+  // LOAD ABOUT PAGE FROM BACKEND
   // ----------------------------------------------------
 
   useEffect(() => {
@@ -227,24 +283,22 @@ export default function About() {
         const response = await apiRequest("/public/pages/about");
         const data = getResponseData(response);
 
-        const page = data.page || data;
-        const rawSections =
-          page.sections || data.sections || data.pageSections || [];
+        const page = data.page;
+
+        if (!page || !Array.isArray(page.sections)) {
+          throw new Error(
+            "The backend response does not contain valid About page sections.",
+          );
+        }
 
         const mapped = {};
 
-        rawSections.forEach((section) => {
-          if (!section.section_key) return;
+        const sortedSections = [...page.sections].sort(
+          (a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0),
+        );
 
-          const visible =
-            section.is_visible === undefined ||
-            section.is_visible === null ||
-            section.is_visible === true ||
-            section.is_visible === 1 ||
-            section.is_visible === "1" ||
-            section.is_visible === "true";
-
-          if (!visible) return;
+        sortedSections.forEach((section) => {
+          if (!section.section_key || !isVisible(section)) return;
 
           mapped[section.section_key] = {
             ...parseContent(section.content),
@@ -258,11 +312,15 @@ export default function About() {
           setSections(mapped);
         }
       } catch (err) {
+        console.error("About page API error:", err);
+
         if (active) {
-          setError(err.message || "Unable to load About page content.");
+          setError(err?.message || "Unable to load About page content.");
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
@@ -310,13 +368,16 @@ export default function About() {
   if (error) {
     return (
       <div className="flex min-h-[70vh] flex-col items-center justify-center bg-[#F4F0E2] px-5 text-center">
-        <AlertCircle size={42} className="text-red-500" />
+        <AlertCircle size={42} className="text-[#D95757]" />
+
         <h2 className="mt-5 text-2xl font-black text-[#263746]">
           Could not load About page
         </h2>
+
         <p className="mt-3 max-w-xl text-sm leading-7 text-[#657786]">
           {error}
         </p>
+
         <button
           type="button"
           onClick={() => window.location.reload()}
@@ -334,14 +395,13 @@ export default function About() {
 
   return (
     <main className="overflow-hidden bg-[#F4F0E2] text-[#263746]">
-      {/* ================================================
-          HERO
-      ================================================ */}
+      {/* HERO */}
 
       {hero && (
-        <section className="relative px-5 pb-28 pt-36 sm:px-8 sm:pt-40 lg:px-12">
+        <section className="relative px-5 pb-28 pt-36 sm:px-8 sm:pt-40">
           <div className="pointer-events-none absolute -right-32 top-16 h-[450px] w-[450px] rounded-full bg-[#A6C8E2]/30 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-20 left-0 h-80 w-80 rounded-full bg-[#F4BAA3]/30 blur-3xl" />
+          <div className="pointer-events-none absolute left-1/2 top-20 h-36 w-36 rounded-full bg-[#D95757]/[0.06] blur-3xl" />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
             <motion.div
@@ -349,8 +409,8 @@ export default function About() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/20 bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-[#619DC6]">
-                <Sparkles size={15} />
+              <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/20 bg-[#FFFAFA] px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-[#619DC6] shadow-sm">
+                <Sparkles size={15} className="text-[#D95757]" />
                 {hero.eyebrow}
               </div>
 
@@ -358,7 +418,7 @@ export default function About() {
                 {hero.heading?.split(" ")[0] || "About"}
                 <span className="block text-[#619DC6]">
                   {hero.heading?.split(" ").slice(1).join(" ") || "Me"}
-                  <span className="text-[#F4BAA3]">.</span>
+                  <span className="text-[#D95757]">.</span>
                 </span>
               </h1>
 
@@ -384,8 +444,12 @@ export default function About() {
                       {index > 0 && (
                         <div className="h-10 w-px bg-[#263746]/15" />
                       )}
+
                       <div>
-                        <p className="text-2xl font-black">{stat.value}</p>
+                        <p className="text-2xl font-black">
+                          {stat.value}
+                          <span className="text-[#D95757]">+</span>
+                        </p>
                         <p className="mt-1 text-xs font-semibold text-[#657786]">
                           {stat.label}
                         </p>
@@ -396,15 +460,22 @@ export default function About() {
               )}
             </motion.div>
 
+            {/* PROFILE CARD */}
+
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8 }}
               className="relative mx-auto w-full max-w-md"
             >
-              <div className="absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-[#A6C8E2]/60 via-[#F4BAA3]/30 to-transparent blur-2xl" />
+              {/* SANTA DECORATION */}
+              <div className="absolute -right-5 -top-12 z-20">
+                <WinterSanta />
+              </div>
 
-              <div className="relative overflow-hidden rounded-[2.5rem] border border-white bg-white p-8 shadow-[0_25px_80px_-25px_rgba(38,55,70,0.25)] sm:p-10">
+              <div className="absolute -inset-5 rounded-[3rem] bg-gradient-to-br from-[#A6C8E2]/60 via-[#F4BAA3]/30 to-[#D95757]/10 blur-2xl" />
+
+              <div className="relative overflow-hidden rounded-[2.5rem] border border-white bg-[#FFFAFA] p-8 shadow-[0_25px_80px_-25px_rgba(38,55,70,0.25)] sm:p-10">
                 <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#A6C8E2]/40" />
                 <div className="absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-[#F4BAA3]/40" />
 
@@ -414,7 +485,7 @@ export default function About() {
                       <UserRound size={43} />
                     </div>
 
-                    <span className="rounded-full bg-[#E7F0F6] px-4 py-2 text-xs font-black text-[#619DC6]">
+                    <span className="rounded-full border border-[#D95757]/15 bg-[#D95757]/10 px-4 py-2 text-xs font-black text-[#D95757]">
                       {hero.profileLabel}
                     </span>
                   </div>
@@ -443,7 +514,7 @@ export default function About() {
                           key={`${label}-${index}`}
                           className="flex items-center gap-3 text-sm font-bold"
                         >
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#619DC6]">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFFAFA] text-[#619DC6]">
                             <Icon size={18} />
                           </span>
                           {label}
@@ -452,7 +523,7 @@ export default function About() {
                   </div>
 
                   <div className="mt-6 flex items-center gap-2 text-xs font-bold text-[#657786]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#619DC6]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#D95757]" />
                     {hero.learning}
                   </div>
                 </div>
@@ -462,12 +533,10 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          EDUCATION
-      ================================================ */}
+      {/* EDUCATION */}
 
       {education && (
-        <section className="bg-white px-5 py-24 sm:px-8 lg:px-12">
+        <section className="bg-[#FFFAFA] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow={education.eyebrow}
@@ -497,16 +566,16 @@ export default function About() {
 
                     <div className="relative">
                       <div className="flex items-center justify-between gap-3">
-                        <span className="rounded-full bg-white px-4 py-2 text-xs font-black tracking-widest text-[#619DC6]">
+                        <span className="rounded-full bg-[#FFFAFA] px-4 py-2 text-xs font-black tracking-widest text-[#619DC6]">
                           {item.date}
                         </span>
 
-                        <span className="rounded-full bg-[#F4BAA3]/50 px-4 py-2 text-xs font-black">
+                        <span className="rounded-full border border-[#D95757]/15 bg-[#D95757]/10 px-4 py-2 text-xs font-black text-[#D95757]">
                           {item.status}
                         </span>
                       </div>
 
-                      <div className="mt-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[#619DC6] shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-110">
+                      <div className="mt-8 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFFAFA] text-[#619DC6] shadow-md transition duration-300 group-hover:rotate-6 group-hover:scale-110">
                         <Icon size={30} />
                       </div>
 
@@ -520,7 +589,7 @@ export default function About() {
                         {item.description}
                       </p>
 
-                      <div className="mt-7 h-1 w-16 rounded-full bg-[#F4BAA3] transition-all duration-500 group-hover:w-28" />
+                      <div className="mt-7 h-1 w-16 rounded-full bg-[#D95757] transition-all duration-500 group-hover:w-28" />
                     </div>
                   </motion.div>
                 );
@@ -530,9 +599,7 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          DEVELOPMENT JOURNEY
-      ================================================ */}
+      {/* DEVELOPMENT JOURNEY */}
 
       {journey && (
         <section className="px-5 py-24 sm:px-8 lg:px-12">
@@ -555,11 +622,11 @@ export default function About() {
                     whileInView="visible"
                     viewport={{ once: true }}
                     whileHover={{ y: -7 }}
-                    className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 bg-white p-7 shadow-sm transition duration-500 hover:shadow-xl sm:p-8"
+                    className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 bg-[#FFFAFA] p-7 shadow-sm transition duration-500 hover:shadow-xl sm:p-8"
                   >
                     <div
                       className="absolute -right-8 -top-8 h-32 w-32 rounded-full opacity-30 blur-2xl transition duration-500 group-hover:scale-150"
-                      style={{ backgroundColor: item.color }}
+                      style={{ backgroundColor: item.color || C.lightBlue }}
                     />
 
                     <div className="relative flex items-start gap-5">
@@ -577,7 +644,7 @@ export default function About() {
                         <div className="flex items-center justify-between gap-3">
                           <h3 className="text-xl font-black">{item.title}</h3>
 
-                          <span className="text-sm font-black text-[#263746]/20">
+                          <span className="text-sm font-black text-[#D95757]/60">
                             {item.number}
                           </span>
                         </div>
@@ -606,12 +673,10 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          TECHNICAL SKILLS
-      ================================================ */}
+      {/* TECHNICAL SKILLS */}
 
       {skills && (
-        <section className="bg-white px-5 py-24 sm:px-8 lg:px-12">
+        <section className="bg-[#FFFAFA] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow={skills.eyebrow}
@@ -633,19 +698,19 @@ export default function About() {
                     whileHover={{ y: -7 }}
                     className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 p-7 shadow-sm transition duration-500 hover:shadow-xl sm:p-8"
                     style={{
-                      background: `linear-gradient(135deg, ${group.color || C.lightBlue}55, #FFFFFF 75%)`,
+                      background: `linear-gradient(135deg, ${group.color || C.lightBlue}55, #FFFAFA 75%)`,
                     }}
                   >
                     <div
                       className="absolute -right-10 -top-10 h-36 w-36 rounded-full opacity-40 blur-2xl transition duration-500 group-hover:scale-150"
-                      style={{ backgroundColor: group.color }}
+                      style={{ backgroundColor: group.color || C.lightBlue }}
                     />
 
                     <div className="relative">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
                           <div
-                            className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white shadow-md"
+                            className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFFAFA] shadow-md"
                             style={{ color: C.blue }}
                           >
                             <Icon size={26} />
@@ -656,7 +721,7 @@ export default function About() {
                           </h3>
                         </div>
 
-                        <span className="text-3xl font-black text-[#263746]/10">
+                        <span className="text-3xl font-black text-[#D95757]/30">
                           {group.number}
                         </span>
                       </div>
@@ -665,7 +730,7 @@ export default function About() {
                         {(group.skills || []).map((skill, skillIndex) => (
                           <span
                             key={`${skill}-${skillIndex}`}
-                            className="rounded-xl border border-white bg-white/90 px-4 py-2.5 text-sm font-bold text-[#263746] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#619DC6]/40 hover:text-[#619DC6]"
+                            className="rounded-xl border border-white bg-[#FFFAFA]/95 px-4 py-2.5 text-sm font-bold text-[#263746] shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#D95757]/40 hover:text-[#D95757]"
                           >
                             {skill}
                           </span>
@@ -673,7 +738,7 @@ export default function About() {
                       </div>
 
                       <div className="mt-8 flex items-center gap-2 text-xs font-bold text-[#657786]">
-                        <CheckCircle2 size={15} className="text-[#619DC6]" />
+                        <CheckCircle2 size={15} className="text-[#D95757]" />
                         Part of my technical learning journey
                       </div>
                     </div>
@@ -685,9 +750,7 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          PROJECTS
-      ================================================ */}
+      {/* PROJECTS */}
 
       {projects && (
         <section className="px-5 py-24 sm:px-8 lg:px-12">
@@ -710,12 +773,12 @@ export default function About() {
                     whileInView="visible"
                     viewport={{ once: true }}
                     whileHover={{ y: -9 }}
-                    className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#263746]/10 bg-white shadow-sm transition duration-500 hover:shadow-2xl"
+                    className="group relative flex flex-col overflow-hidden rounded-3xl border border-[#263746]/10 bg-[#FFFAFA] shadow-sm transition duration-500 hover:shadow-2xl"
                   >
                     <div
                       className="relative h-3"
                       style={{
-                        background: `linear-gradient(90deg, ${project.color || C.peach}, #A6C8E2)`,
+                        background: `linear-gradient(90deg, ${project.color || C.peach}, #A6C8E2, #D95757)`,
                       }}
                     />
 
@@ -734,7 +797,7 @@ export default function About() {
                         <Icon size={29} />
                       </div>
 
-                      <p className="mt-7 text-xs font-black tracking-[0.18em] text-[#619DC6]">
+                      <p className="mt-7 text-xs font-black tracking-[0.18em] text-[#D95757]">
                         {project.category}
                       </p>
 
@@ -764,7 +827,7 @@ export default function About() {
                           href={project.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-8 inline-flex w-fit items-center gap-2 rounded-xl bg-[#263746] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#619DC6]"
+                          className="mt-8 inline-flex w-fit items-center gap-2 rounded-xl bg-[#263746] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#D95757]"
                         >
                           View Live Project
                           <ExternalLink size={16} />
@@ -789,12 +852,10 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          LANGUAGES & LEARNING
-      ================================================ */}
+      {/* LANGUAGES & LEARNING */}
 
       {languages && (
-        <section className="bg-white px-5 py-24 sm:px-8 lg:px-12">
+        <section className="bg-[#FFFAFA] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow={languages.eyebrow}
@@ -813,7 +874,7 @@ export default function About() {
                 <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#A6C8E2]/30 blur-xl" />
 
                 <div className="relative">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#619DC6] shadow-sm">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFFAFA] text-[#619DC6] shadow-sm">
                     <Languages size={28} />
                   </div>
 
@@ -823,7 +884,7 @@ export default function About() {
                     {(languages.languages || []).map((item, index) => (
                       <div
                         key={`${item.language}-${index}`}
-                        className="flex items-center justify-between rounded-xl bg-white p-4"
+                        className="flex items-center justify-between rounded-xl bg-[#FFFAFA] p-4"
                       >
                         <span className="font-bold">{item.language}</span>
 
@@ -841,7 +902,7 @@ export default function About() {
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true }}
-                className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 bg-white p-8 shadow-sm"
+                className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 bg-[#FFFAFA] p-8 shadow-sm"
               >
                 <div className="absolute -bottom-12 -right-12 h-40 w-40 rounded-full bg-[#F4BAA3]/30 blur-2xl transition group-hover:scale-150" />
 
@@ -858,7 +919,7 @@ export default function About() {
                     {languages.learningDescription}
                   </p>
 
-                  <div className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#F4F0E2] px-4 py-2 text-xs font-bold text-[#619DC6]">
+                  <div className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#D95757]/15 bg-[#D95757]/10 px-4 py-2 text-xs font-bold text-[#D95757]">
                     <Zap size={14} />
                     {languages.learningLabel}
                   </div>
@@ -869,9 +930,7 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          INTERESTS
-      ================================================ */}
+      {/* INTERESTS */}
 
       {interests && (
         <section className="px-5 py-24 sm:px-8 lg:px-12">
@@ -892,7 +951,7 @@ export default function About() {
                   "#E5D8F0",
                   "#F4D9B8",
                   "#DCEBEF",
-                  "#F4BAA3",
+                  "#D95757",
                 ];
 
                 const background = backgrounds[index % backgrounds.length];
@@ -905,7 +964,7 @@ export default function About() {
                     whileInView="visible"
                     viewport={{ once: true }}
                     whileHover={{ y: -7, scale: 1.025 }}
-                    className="group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl border border-[#263746]/10 bg-white p-5 shadow-sm transition duration-300 hover:shadow-xl sm:p-7"
+                    className="group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl border border-[#263746]/10 bg-[#FFFAFA] p-5 shadow-sm transition duration-300 hover:shadow-xl sm:p-7"
                   >
                     <div
                       className="absolute -right-8 -top-8 h-28 w-28 rounded-full opacity-40 blur-xl transition group-hover:scale-150"
@@ -926,7 +985,7 @@ export default function About() {
 
                       <ArrowUpRight
                         size={18}
-                        className="shrink-0 text-[#619DC6] transition group-hover:-translate-y-1 group-hover:translate-x-1"
+                        className="shrink-0 text-[#D95757] transition group-hover:-translate-y-1 group-hover:translate-x-1"
                       />
                     </div>
                   </motion.div>
@@ -937,12 +996,10 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          CAREER GOALS
-      ================================================ */}
+      {/* CAREER GOALS */}
 
       {goals && (
-        <section className="bg-white px-5 py-24 sm:px-8 lg:px-12">
+        <section className="bg-[#FFFAFA] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
             <SectionHeading
               eyebrow={goals.eyebrow}
@@ -966,14 +1023,14 @@ export default function About() {
                     whileHover={{ y: -8 }}
                     className="group relative overflow-hidden rounded-3xl border border-[#263746]/10 p-7 shadow-sm transition duration-500 hover:shadow-xl sm:p-8"
                     style={{
-                      background: `linear-gradient(145deg, ${background}55, #FFFFFF 80%)`,
+                      background: `linear-gradient(145deg, ${background}55, #FFFAFA 80%)`,
                     }}
                   >
-                    <span className="absolute right-6 top-4 text-6xl font-black text-[#263746]/5">
+                    <span className="absolute right-6 top-4 text-6xl font-black text-[#D95757]/15">
                       {goal.number}
                     </span>
 
-                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-[#619DC6] shadow-md transition duration-500 group-hover:rotate-6 group-hover:scale-110">
+                    <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFFAFA] text-[#619DC6] shadow-md transition duration-500 group-hover:rotate-6 group-hover:scale-110">
                       <Icon size={30} />
                     </div>
 
@@ -985,7 +1042,7 @@ export default function About() {
                       {goal.description}
                     </p>
 
-                    <div className="relative mt-7 h-1 w-12 rounded-full bg-[#619DC6] transition-all duration-500 group-hover:w-24" />
+                    <div className="relative mt-7 h-1 w-12 rounded-full bg-[#D95757] transition-all duration-500 group-hover:w-24" />
                   </motion.div>
                 );
               })}
@@ -994,9 +1051,7 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          CONTACT
-      ================================================ */}
+      {/* CONTACT */}
 
       {contact && (
         <section className="px-5 py-24 sm:px-8 lg:px-12">
@@ -1008,6 +1063,7 @@ export default function About() {
           >
             <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-[#619DC6]/30 blur-3xl" />
             <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#F4BAA3]/20 blur-3xl" />
+            <div className="absolute right-1/3 top-0 h-40 w-40 rounded-full bg-[#D95757]/10 blur-3xl" />
 
             <div className="relative">
               <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F4BAA3] text-[#263746] shadow-lg">
@@ -1020,6 +1076,7 @@ export default function About() {
 
               <h2 className="mt-4 text-3xl font-black text-white sm:text-5xl">
                 {contact.heading}
+                <span className="text-[#D95757]">.</span>
               </h2>
 
               <p className="mx-auto mt-6 max-w-2xl leading-8 text-white/70">
@@ -1032,7 +1089,7 @@ export default function About() {
                     href={contact.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#F4BAA3] px-6 py-3.5 font-bold text-[#263746] transition hover:-translate-y-1 hover:bg-white"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#F4BAA3] px-6 py-3.5 font-bold text-[#263746] transition hover:-translate-y-1 hover:bg-[#FFFAFA]"
                   >
                     <GithubIcon size={18} />
                     GitHub
@@ -1044,7 +1101,7 @@ export default function About() {
                     href={contact.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3.5 font-bold text-white transition hover:-translate-y-1 hover:bg-white/10"
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-6 py-3.5 font-bold text-white transition hover:-translate-y-1 hover:border-[#D95757] hover:bg-[#D95757]"
                   >
                     <LinkedinIcon size={18} />
                     LinkedIn
@@ -1056,18 +1113,19 @@ export default function About() {
         </section>
       )}
 
-      {/* ================================================
-          FOOTER
-      ================================================ */}
+      {/* FOOTER */}
 
       {footer && (
-        <footer className="border-t border-[#263746]/10 bg-white px-5 py-8 sm:px-8 lg:px-12">
+        <footer className="border-t border-[#263746]/10 bg-[#FFFAFA] px-5 py-8 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
             <p className="text-sm font-medium text-[#657786]">
               © {new Date().getFullYear()} {footer.copyright}
             </p>
 
-            <p className="text-sm font-bold text-[#619DC6]">{footer.credit}</p>
+            <p className="text-sm font-bold text-[#619DC6]">
+              {footer.credit}
+              <span className="ml-1 text-[#D95757]">♥</span>
+            </p>
           </div>
         </footer>
       )}

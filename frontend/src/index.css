@@ -1,1 +1,184 @@
 @import "tailwindcss";
+
+/* SANTA WELCOME */
+.santa-welcome {
+  position: fixed;
+  right: 25px;
+  bottom: 22px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: santaWelcomeFloat 3s ease-in-out infinite;
+}
+
+.santa-welcome-message {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 16px;
+  border: 1px solid #fffafa;
+  border-radius: 18px 18px 4px 18px;
+  background: #fffafa;
+  color: #263746;
+  box-shadow: 0 8px 30px rgba(38, 55, 70, 0.15);
+}
+
+.santa-welcome-message > span {
+  color: #d95757;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.santa-welcome-message small {
+  color: #657786;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* WHATSAPP BUTTON */
+.santa-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #25d366;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.santa-whatsapp:hover {
+  background: #128c7e;
+  transform: translateY(-2px);
+}
+
+/* SANTA ICON */
+.santa-welcome-icon {
+  position: relative;
+  display: flex;
+  width: 65px;
+  height: 65px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fffafa;
+  border-radius: 50%;
+  background: #f4f0e2;
+  box-shadow: 0 8px 25px rgba(38, 55, 70, 0.16);
+}
+
+.santa-emoji {
+  position: relative;
+  z-index: 2;
+  font-size: 38px;
+  animation: santaIconMove 2.5s ease-in-out infinite;
+}
+
+/* SNOW RING */
+.santa-snow-ring {
+  position: absolute;
+  inset: -7px;
+  border: 2px dashed #ffffff;
+  border-radius: 50%;
+  animation: snowRingRotate 12s linear infinite;
+}
+
+.santa-snow-ring span {
+  position: absolute;
+  color: #619dc6;
+  font-size: 13px;
+}
+
+.santa-snow-ring span:nth-child(1) {
+  top: -8px;
+  left: 25px;
+}
+
+.santa-snow-ring span:nth-child(2) {
+  right: -7px;
+  top: 24px;
+}
+
+.santa-snow-ring span:nth-child(3) {
+  bottom: -8px;
+  left: 25px;
+}
+
+.santa-snow-ring span:nth-child(4) {
+  left: -7px;
+  top: 24px;
+}
+
+/* ANIMATIONS */
+@keyframes santaWelcomeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes santaIconMove {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes snowRingRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 640px) {
+  .santa-welcome {
+    right: 12px;
+    bottom: 14px;
+    gap: 8px;
+  }
+
+  .santa-welcome-message {
+    padding: 10px 12px;
+  }
+
+  .santa-welcome-message > span {
+    font-size: 12px;
+  }
+
+  .santa-welcome-message small {
+    font-size: 9px;
+  }
+
+  .santa-welcome-icon {
+    width: 52px;
+    height: 52px;
+  }
+
+  .santa-emoji {
+    font-size: 30px;
+  }
+}
+
+/* ACCESSIBILITY */
+@media (prefers-reduced-motion: reduce) {
+  .santa-welcome,
+  .santa-emoji,
+  .santa-snow-ring {
+    animation: none;
+  }
+}

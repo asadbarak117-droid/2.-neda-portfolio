@@ -22,6 +22,12 @@ import {
   Smartphone,
   ShoppingBag,
   LoaderCircle,
+  BriefcaseBusiness,
+  Rocket,
+  ShieldCheck,
+  Code2,
+  Heart,
+  BookOpen,
 } from "lucide-react";
 
 import { apiRequest } from "../lib/api";
@@ -33,7 +39,40 @@ const C = {
   blue: "#619DC6",
   dark: "#263746",
   muted: "#657786",
+  red: "#C94B50",
+  softRed: "#FCE9E7",
+  white: "#FFFFFF",
 };
+
+function GithubIcon({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.67-3.76-1.32-3.76-1.32-.5-1.28-1.24-1.62-1.24-1.62-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 .1.76 2.2 3.4 1.54.1-.73.4-1.22.7-1.5-2.48-.28-5.1-1.24-5.1-5.52 0-1.22.44-2.22 1.16-3-.12-.28-.5-1.42.1-2.96 0 0 .95-.3 3.05 1.15a10.6 10.6 0 0 1 5.56 0c2.1-1.45 3.04-1.15 3.04-1.15.61 1.54.23 2.68.12 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.63 5.23-5.13 5.5.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+    </svg>
+  );
+}
+
+function LinkedinIcon({ size = 20, className = "" }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.46H4.97V9h2.96v9.46ZM6.45 7.71a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm12.01 10.75H15.5v-4.6c0-1.1-.02-2.52-1.54-2.52-1.55 0-1.79 1.2-1.79 2.44v4.68H9.2V9h2.85v1.29h.04c.4-.74 1.37-1.53 2.82-1.53 3.02 0 3.57 1.98 3.57 4.55v5.15Z" />
+    </svg>
+  );
+}
 
 const DEFAULTS = {
   hero: {
@@ -170,15 +209,39 @@ const DEFAULT_SKILLS = [
   },
   {
     icon: "Database",
-    name: "MongoDB",
+    name: "PostgreSQL",
     category: "Database",
-    description: "Working with document-based database systems.",
+    description: "Managing relational data and structured databases.",
   },
   {
     icon: "Database",
     name: "MySQL",
     category: "Database",
     description: "Working with relational databases and SQL.",
+  },
+  {
+    icon: "Braces",
+    name: "TypeScript",
+    category: "Frontend",
+    description: "Writing maintainable applications with type safety.",
+  },
+  {
+    icon: "Layers",
+    name: "Prisma ORM",
+    category: "Backend",
+    description: "Working with database models and queries.",
+  },
+  {
+    icon: "Terminal",
+    name: "Docker",
+    category: "Tools",
+    description: "Containerizing applications and development environments.",
+  },
+  {
+    icon: "Palette",
+    name: "Figma",
+    category: "Design",
+    description: "Planning layouts and designing user interfaces.",
   },
 ];
 
@@ -188,21 +251,28 @@ const DEFAULT_SERVICES = [
     title: "Frontend Development",
     number: "01",
     description:
-      "Responsive, clean and user-friendly interfaces using React and modern styling tools.",
+      "Beautiful, responsive and user-friendly interfaces using React and modern frontend technologies.",
   },
   {
     icon: "Server",
     title: "Backend Development",
     number: "02",
     description:
-      "Server-side application development and backend functionality using Node.js and Express.",
+      "Reliable server-side applications, authentication and backend functionality using Node.js and Express.",
   },
   {
     icon: "Database",
-    title: "Database Integration",
+    title: "Database Design",
     number: "03",
     description:
-      "Working with databases to support application data and storage requirements.",
+      "Structured database solutions, data management and integration with PostgreSQL and MySQL.",
+  },
+  {
+    icon: "Globe",
+    title: "Full-Stack Applications",
+    number: "04",
+    description:
+      "Complete web applications connecting modern interfaces, backend services and databases.",
   },
 ];
 
@@ -214,10 +284,10 @@ const DEFAULT_PROJECTS = [
     type: "E-commerce Web Application",
     label: "E-COMMERCE",
     title: "Beauty Online Shop",
-    accent: "#F4BAA3",
+    accent: "#C94B50",
     number: "01",
     linkText: "Explore Live Project",
-    background: "#F9E5DC",
+    background: "#FCE9E7",
     description:
       "A beauty and fashion shopping application with product management and a modern shopping experience.",
   },
@@ -235,17 +305,32 @@ const DEFAULT_PROJECTS = [
     description:
       "A personal portfolio designed to present development skills, selected projects and professional information.",
   },
+  {
+    icon: "BookOpen",
+    link: "https://booksocail-l6mh.vercel.app/",
+    tech: ["React", "TypeScript", "Express", "Prisma"],
+    type: "Book Sharing Platform",
+    label: "WEB APPLICATION",
+    title: "BOOKSCIAL",
+    accent: "#619DC6",
+    number: "03",
+    linkText: "Explore Live Project",
+    background: "#E8F1F6",
+    description:
+      "A book sharing platform designed to help readers discover, organize and share books through a modern web experience.",
+  },
 ];
 
 const DEFAULT_APPROACH = [
-  { icon: "Palette", label: "Visual Design", background: "#F4BAA3" },
-  { icon: "Smartphone", label: "Responsive UI", background: "#A6C8E2" },
-  { icon: "Code", label: "Clean Code", background: "#A6C8E2" },
-  { icon: "Globe", label: "Web Solutions", background: "#F4BAA3" },
+  { icon: "Palette", label: "Visual Design", background: "#FCE9E7" },
+  { icon: "Smartphone", label: "Responsive UI", background: "#E2EFF7" },
+  { icon: "Code", label: "Clean Code", background: "#F4F0E2" },
+  { icon: "Globe", label: "Web Solutions", background: "#F9E5DC" },
 ];
 
 const ICONS = {
   Code,
+  Code2,
   Braces,
   Layers,
   Monitor,
@@ -260,6 +345,11 @@ const ICONS = {
   Mail,
   Sparkles,
   CheckCircle2,
+  BriefcaseBusiness,
+  Rocket,
+  ShieldCheck,
+  Heart,
+  BookOpen,
 };
 
 function Icon({ name, size = 24, className = "" }) {
@@ -268,7 +358,21 @@ function Icon({ name, size = 24, className = "" }) {
 }
 
 function getResponsePage(response) {
-  return response?.data?.page || response?.page || null;
+  const page =
+    response?.data?.page ??
+    response?.data?.data?.page ??
+    response?.page ??
+    null;
+
+  if (!page || typeof page !== "object") {
+    throw new Error("Homepage page was not found in the API response.");
+  }
+
+  if (!Array.isArray(page.sections)) {
+    throw new Error("Homepage sections are missing or invalid.");
+  }
+
+  return page;
 }
 
 function parseContent(content) {
@@ -276,7 +380,10 @@ function parseContent(content) {
 
   if (typeof content === "string") {
     try {
-      return JSON.parse(content);
+      const parsed = JSON.parse(content);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed)
+        ? parsed
+        : {};
     } catch {
       return {};
     }
@@ -293,11 +400,8 @@ function mergeContent(defaultContent, savedContent) {
 }
 
 function normalizeItem(item) {
-  if (typeof item === "string") {
-    return { label: item };
-  }
-
-  return item || {};
+  if (typeof item === "string") return { label: item };
+  return item && typeof item === "object" ? item : {};
 }
 
 function isVisible(section) {
@@ -305,8 +409,6 @@ function isVisible(section) {
 
   const value = section.is_visible ?? section.isVisible;
 
-  // The public API currently does not return is_visible.
-  // Missing visibility must therefore mean visible.
   if (value === undefined || value === null) return true;
 
   return !(
@@ -314,6 +416,39 @@ function isVisible(section) {
     value === 0 ||
     value === "0" ||
     value === "false"
+  );
+}
+
+function SectionHeading({ eyebrow, title, description, centered = false }) {
+  return (
+    <div className={`mb-14 ${centered ? "text-center" : ""}`}>
+      <p
+        className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
+        style={{ color: C.red }}
+      >
+        {eyebrow}
+      </p>
+
+      <h2 className="text-4xl font-black leading-tight sm:text-5xl">{title}</h2>
+
+      {description && (
+        <p
+          className={`mt-5 leading-7 ${
+            centered ? "mx-auto max-w-xl" : "max-w-xl"
+          }`}
+          style={{ color: C.muted }}
+        >
+          {description}
+        </p>
+      )}
+
+      <div
+        className={`mt-6 h-1.5 w-20 rounded-full ${centered ? "mx-auto" : ""}`}
+        style={{
+          background: `linear-gradient(90deg, ${C.red}, ${C.peach})`,
+        }}
+      />
+    </div>
   );
 }
 
@@ -339,10 +474,13 @@ function Home() {
         console.error("Homepage API error:", error);
 
         if (active) {
+          setPage(null);
           setApiError(true);
         }
       } finally {
-        if (active) setLoading(false);
+        if (active) {
+          setLoading(false);
+        }
       }
     }
 
@@ -355,7 +493,6 @@ function Home() {
 
   const sectionMap = useMemo(() => {
     const map = {};
-
     const savedSections = Array.isArray(page?.sections)
       ? [...page.sections]
       : [];
@@ -365,7 +502,9 @@ function Home() {
     );
 
     savedSections.forEach((section) => {
-      map[section.section_key] = section;
+      if (section?.section_key) {
+        map[section.section_key] = section;
+      }
     });
 
     return map;
@@ -389,19 +528,25 @@ function Home() {
   const contact = mergeContent(DEFAULTS.contact, sectionMap.contact?.content);
   const footer = mergeContent(DEFAULTS.footer, sectionMap.footer?.content);
 
-  const skills = skillsData.items?.length ? skillsData.items : DEFAULT_SKILLS;
+  const skills =
+    Array.isArray(skillsData.items) && skillsData.items.length
+      ? skillsData.items
+      : DEFAULT_SKILLS;
 
-  const services = servicesData.items?.length
-    ? servicesData.items
-    : DEFAULT_SERVICES;
+  const services =
+    Array.isArray(servicesData.items) && servicesData.items.length
+      ? servicesData.items
+      : DEFAULT_SERVICES;
 
-  const projects = projectsData.items?.length
-    ? projectsData.items
-    : DEFAULT_PROJECTS;
+  const projects =
+    Array.isArray(projectsData.items) && projectsData.items.length
+      ? projectsData.items
+      : DEFAULT_PROJECTS;
 
-  const approachItems = approach.items?.length
-    ? approach.items
-    : DEFAULT_APPROACH;
+  const approachItems =
+    Array.isArray(approach.items) && approach.items.length
+      ? approach.items
+      : DEFAULT_APPROACH;
 
   const visible = (key) => isVisible(sectionMap[key]);
 
@@ -437,9 +582,9 @@ function Home() {
       >
         <div className="text-center">
           <LoaderCircle
-            size={40}
+            size={42}
             className="mx-auto animate-spin"
-            style={{ color: C.blue }}
+            style={{ color: C.red }}
           />
           <p className="mt-4 text-sm font-bold" style={{ color: C.muted }}>
             Loading portfolio...
@@ -455,7 +600,6 @@ function Home() {
       style={{ backgroundColor: C.cream }}
     >
       {/* HERO */}
-
       {visible("hero") && (
         <section
           id="home"
@@ -463,12 +607,22 @@ function Home() {
         >
           <div
             className="pointer-events-none absolute -right-40 top-10 h-96 w-96 rounded-full blur-3xl"
-            style={{ backgroundColor: "#A6C8E255" }}
+            style={{ backgroundColor: "#A6C8E277" }}
           />
 
           <div
             className="pointer-events-none absolute -bottom-20 -left-40 h-96 w-96 rounded-full blur-3xl"
-            style={{ backgroundColor: "#F4BAA355" }}
+            style={{ backgroundColor: "#F4BAA377" }}
+          />
+
+          <div
+            className="pointer-events-none absolute right-[12%] top-28 h-20 w-20 rounded-full border-[12px] opacity-30"
+            style={{ borderColor: C.red }}
+          />
+
+          <div
+            className="pointer-events-none absolute bottom-20 right-[42%] h-5 w-5 rounded-full"
+            style={{ backgroundColor: C.red }}
           />
 
           <div className="relative mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-[1.1fr_0.9fr]">
@@ -480,14 +634,14 @@ function Home() {
               <div
                 className="mb-8 inline-flex items-center gap-3 rounded-full border px-4 py-2 text-xs font-bold uppercase tracking-wider"
                 style={{
-                  backgroundColor: "#FFFFFF80",
-                  borderColor: C.lightBlue,
-                  color: C.blue,
+                  backgroundColor: "#FFFFFFB5",
+                  borderColor: C.peach,
+                  color: C.red,
                 }}
               >
                 <span
                   className="h-2 w-2 animate-pulse rounded-full"
-                  style={{ backgroundColor: C.blue }}
+                  style={{ backgroundColor: C.red }}
                 />
                 {hero.badge}
               </div>
@@ -499,22 +653,27 @@ function Home() {
               <h1 className="text-6xl font-black leading-[1.05] tracking-tight sm:text-7xl lg:text-8xl">
                 {hero.firstName}
                 <span className="block" style={{ color: C.blue }}>
-                  {hero.lastName}.
+                  {hero.lastName}
+                  <span style={{ color: C.red }}>.</span>
                 </span>
               </h1>
 
               <div className="mt-7 flex flex-wrap gap-3">
-                {(hero.roles || []).map((role, index) => (
-                  <span
-                    key={`${role}-${index}`}
-                    className="rounded-lg px-3 py-2 text-sm font-bold"
-                    style={{
-                      backgroundColor: index % 2 === 0 ? C.peach : C.lightBlue,
-                    }}
-                  >
-                    {role}
-                  </span>
-                ))}
+                {(Array.isArray(hero.roles) ? hero.roles : []).map(
+                  (role, index) => (
+                    <span
+                      key={`${role}-${index}`}
+                      className="rounded-lg px-4 py-2 text-sm font-bold"
+                      style={{
+                        backgroundColor:
+                          index % 2 === 0 ? C.softRed : "#E2EFF7",
+                        color: index % 2 === 0 ? C.red : C.blue,
+                      }}
+                    >
+                      {role}
+                    </span>
+                  ),
+                )}
               </div>
 
               <p className="mt-7 max-w-xl text-base leading-8 text-[#657786] sm:text-lg">
@@ -524,8 +683,10 @@ function Home() {
               <div className="mt-9 flex flex-wrap gap-4">
                 <a
                   href={hero.primaryButtonLink || "#projects"}
-                  className="inline-flex items-center gap-3 rounded-xl px-7 py-4 font-bold text-[#263746] shadow-lg transition hover:-translate-y-1"
-                  style={{ backgroundColor: C.peach }}
+                  className="inline-flex items-center gap-3 rounded-xl px-7 py-4 font-bold text-white shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+                  style={{
+                    background: `linear-gradient(135deg, ${C.red}, #D87579)`,
+                  }}
                 >
                   {hero.primaryButton || "Explore My Work"}
                   <ArrowUpRight size={19} />
@@ -533,7 +694,7 @@ function Home() {
 
                 <Link
                   to={hero.secondaryButtonLink || "/contact"}
-                  className="inline-flex items-center gap-3 rounded-xl border border-[#263746]/20 bg-white/70 px-7 py-4 font-bold transition hover:-translate-y-1"
+                  className="inline-flex items-center gap-3 rounded-xl border border-[#263746]/15 bg-white/80 px-7 py-4 font-bold transition hover:-translate-y-1 hover:border-[#F4BAA3]"
                 >
                   {hero.secondaryButton || "Contact Me"}
                   <Mail size={18} />
@@ -546,9 +707,10 @@ function Home() {
                     href={hero.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 text-sm font-bold text-[#657786] hover:text-[#619DC6]"
+                    className="flex items-center gap-2 text-sm font-bold text-[#657786] transition hover:text-[#C94B50]"
                   >
-                    GH GitHub
+                    <GithubIcon size={18} />
+                    GitHub
                   </a>
                 )}
 
@@ -557,16 +719,17 @@ function Home() {
                     href={hero.linkedin}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 text-sm font-bold text-[#657786] hover:text-[#619DC6]"
+                    className="flex items-center gap-2 text-sm font-bold text-[#657786] transition hover:text-[#619DC6]"
                   >
-                    in LinkedIn
+                    <LinkedinIcon size={18} />
+                    LinkedIn
                   </a>
                 )}
 
                 {hero.email && (
                   <a
                     href={`mailto:${hero.email}`}
-                    className="flex items-center gap-2 text-sm font-bold text-[#657786] hover:text-[#619DC6]"
+                    className="flex items-center gap-2 text-sm font-bold text-[#657786] transition hover:text-[#C94B50]"
                   >
                     <Mail size={18} />
                     Email
@@ -575,8 +738,7 @@ function Home() {
               </div>
             </motion.div>
 
-            {/* HERO PROFILE CARD */}
-
+            {/* PROFILE CARD */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 25 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -585,18 +747,26 @@ function Home() {
             >
               <div
                 className="absolute -inset-5 rounded-[3rem] blur-2xl"
-                style={{ backgroundColor: "#A6C8E255" }}
+                style={{ backgroundColor: "#A6C8E277" }}
               />
 
-              <div className="relative overflow-hidden rounded-[2rem] border border-white bg-white p-6 shadow-2xl sm:p-8">
-                <div className="mb-8 flex items-center justify-between">
+              <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white p-6 shadow-[0_25px_80px_rgba(38,55,70,0.13)] sm:p-8">
+                <div
+                  className="absolute left-0 top-0 h-2 w-full"
+                  style={{
+                    background: `linear-gradient(90deg, ${C.peach}, ${C.red}, ${C.blue})`,
+                  }}
+                />
+
+                <div className="mb-8 flex items-center justify-between pt-2">
                   <div>
                     <p
                       className="text-xs font-black uppercase tracking-[0.2em]"
-                      style={{ color: C.blue }}
+                      style={{ color: C.red }}
                     >
                       {hero.profileLabel}
                     </p>
+
                     <h2 className="mt-2 text-2xl font-black">
                       {hero.profileTitle}
                     </h2>
@@ -604,7 +774,7 @@ function Home() {
 
                   <div
                     className="rounded-2xl p-4"
-                    style={{ backgroundColor: C.cream, color: C.blue }}
+                    style={{ backgroundColor: C.softRed, color: C.red }}
                   >
                     <Code size={30} />
                   </div>
@@ -615,7 +785,7 @@ function Home() {
                   style={{ backgroundColor: C.cream }}
                 >
                   <div
-                    className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-50"
+                    className="absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-60"
                     style={{ backgroundColor: C.peach }}
                   />
 
@@ -630,17 +800,26 @@ function Home() {
                     </p>
 
                     <div className="mt-6 space-y-4">
-                      {(hero.approachItems || []).map((raw, index) => {
+                      {(Array.isArray(hero.approachItems)
+                        ? hero.approachItems
+                        : []
+                      ).map((raw, index) => {
                         const item = normalizeItem(raw);
 
                         return (
-                          <div
+                          <motion.div
                             key={index}
-                            className="flex items-center gap-4 rounded-xl border border-white/70 bg-white/75 p-4"
+                            initial={{ opacity: 0, x: 15 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: index * 0.08 }}
+                            className="flex items-center gap-4 rounded-xl border border-white/70 bg-white/85 p-4"
                           >
                             <span
                               className="font-black"
-                              style={{ color: C.blue }}
+                              style={{
+                                color: index === 0 ? C.red : C.blue,
+                              }}
                             >
                               {item.number ||
                                 String(index + 1).padStart(2, "0")}
@@ -653,9 +832,9 @@ function Home() {
                             <CheckCircle2
                               className="ml-auto"
                               size={17}
-                              style={{ color: C.blue }}
+                              style={{ color: C.red }}
                             />
-                          </div>
+                          </motion.div>
                         );
                       })}
                     </div>
@@ -663,29 +842,39 @@ function Home() {
                 </div>
 
                 <div className="mt-6 grid grid-cols-3 gap-3">
-                  {(hero.expertise || []).slice(0, 3).map((raw, index) => {
-                    const item = normalizeItem(raw);
+                  {(Array.isArray(hero.expertise) ? hero.expertise : [])
+                    .slice(0, 3)
+                    .map((raw, index) => {
+                      const item = normalizeItem(raw);
 
-                    return (
-                      <div
-                        key={index}
-                        className="rounded-xl border border-[#263746]/10 p-4 text-center transition hover:-translate-y-1 hover:bg-[#F4F0E2]"
-                      >
-                        <Icon
-                          name={item.icon}
-                          size={23}
-                          className="mx-auto mb-2"
-                        />
-                        <span className="text-xs font-bold text-[#657786]">
-                          {item.label || item.name}
-                        </span>
-                      </div>
-                    );
-                  })}
+                      return (
+                        <div
+                          key={index}
+                          className="rounded-xl border border-[#263746]/10 p-4 text-center transition hover:-translate-y-1"
+                          style={{
+                            backgroundColor:
+                              index === 1 ? C.softRed : "#FFFFFF",
+                          }}
+                        >
+                          <Icon
+                            name={item.icon}
+                            size={23}
+                            className="mx-auto mb-2"
+                          />
+
+                          <span className="text-xs font-bold text-[#657786]">
+                            {item.label || item.name}
+                          </span>
+                        </div>
+                      );
+                    })}
                 </div>
               </div>
 
-              {(hero.floatingCards || []).map((raw, index) => {
+              {(Array.isArray(hero.floatingCards)
+                ? hero.floatingCards
+                : []
+              ).map((raw, index) => {
                 const item = normalizeItem(raw);
 
                 return (
@@ -698,9 +887,15 @@ function Home() {
                     }}
                     className={`absolute ${
                       index === 0 ? "-left-8 top-20" : "-right-7 bottom-24"
-                    } hidden rounded-2xl bg-white p-4 shadow-xl sm:block`}
+                    } hidden rounded-2xl border border-white bg-white p-4 shadow-xl sm:block`}
                   >
-                    <Icon name={item.icon} size={25} />
+                    <Icon
+                      name={item.icon}
+                      size={25}
+                      className={
+                        index === 0 ? "text-[#C94B50]" : "text-[#619DC6]"
+                      }
+                    />
                     <p className="mt-2 text-xs font-bold">{item.label}</p>
                   </motion.div>
                 );
@@ -711,7 +906,6 @@ function Home() {
       )}
 
       {/* ABOUT */}
-
       {visible("about") && (
         <section
           id="about"
@@ -721,7 +915,7 @@ function Home() {
             <div>
               <p
                 className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                style={{ color: C.blue }}
+                style={{ color: C.red }}
               >
                 {about.eyebrow}
               </p>
@@ -732,40 +926,33 @@ function Home() {
 
               <div
                 className="mt-7 h-1.5 w-24 rounded-full"
-                style={{ backgroundColor: C.peach }}
+                style={{
+                  background: `linear-gradient(90deg, ${C.red}, ${C.peach})`,
+                }}
               />
             </div>
 
             <div className="space-y-5 text-base leading-8 text-[#657786]">
-              {(about.paragraphs || []).map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
+              {(Array.isArray(about.paragraphs) ? about.paragraphs : []).map(
+                (paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ),
+              )}
             </div>
           </div>
         </section>
       )}
 
       {/* SKILLS */}
-
       {visible("skills") && (
         <section id="skills" className="px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-14 text-center">
-              <p
-                className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                style={{ color: C.blue }}
-              >
-                {skillsData.eyebrow}
-              </p>
-
-              <h2 className="text-4xl font-black sm:text-5xl">
-                {skillsData.heading}
-              </h2>
-
-              <p className="mx-auto mt-5 max-w-xl leading-7 text-[#657786]">
-                {skillsData.description}
-              </p>
-            </div>
+            <SectionHeading
+              eyebrow={skillsData.eyebrow}
+              title={skillsData.heading}
+              description={skillsData.description}
+              centered
+            />
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {skills.map((skill, index) => (
@@ -780,8 +967,13 @@ function Home() {
                   <div
                     className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl"
                     style={{
-                      backgroundColor: index % 2 === 0 ? C.cream : "#E7F0F6",
-                      color: C.blue,
+                      backgroundColor:
+                        index % 3 === 0
+                          ? C.softRed
+                          : index % 3 === 1
+                            ? "#E7F0F6"
+                            : C.cream,
+                      color: index % 3 === 0 ? C.red : C.blue,
                     }}
                   >
                     <Icon name={skill.icon} size={27} />
@@ -789,7 +981,7 @@ function Home() {
 
                   <p
                     className="mb-2 text-xs font-black uppercase tracking-wider"
-                    style={{ color: C.blue }}
+                    style={{ color: C.red }}
                   >
                     {skill.category}
                   </p>
@@ -801,8 +993,10 @@ function Home() {
                   </p>
 
                   <div
-                    className="mt-6 h-1 w-10 rounded-full transition-all group-hover:w-full"
-                    style={{ backgroundColor: C.peach }}
+                    className="mt-6 h-1 w-10 rounded-full transition-all duration-500 group-hover:w-full"
+                    style={{
+                      backgroundColor: index % 3 === 0 ? C.red : C.peach,
+                    }}
                   />
                 </motion.div>
               ))}
@@ -812,33 +1006,19 @@ function Home() {
       )}
 
       {/* SERVICES */}
-
       {visible("services") && (
         <section
           id="services"
           className="border-y border-[#263746]/10 bg-white px-5 py-24 sm:px-8 lg:px-12"
         >
           <div className="mx-auto max-w-7xl">
-            <div className="mb-14 flex flex-col justify-between gap-5 md:flex-row md:items-end">
-              <div>
-                <p
-                  className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                  style={{ color: C.blue }}
-                >
-                  {servicesData.eyebrow}
-                </p>
+            <SectionHeading
+              eyebrow={servicesData.eyebrow}
+              title={servicesData.heading}
+              description={servicesData.description}
+            />
 
-                <h2 className="text-4xl font-black sm:text-5xl">
-                  {servicesData.heading}
-                </h2>
-              </div>
-
-              <p className="max-w-md leading-7 text-[#657786]">
-                {servicesData.description}
-              </p>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {services.map((service, index) => (
                 <motion.div
                   key={`${service.title}-${index}`}
@@ -848,15 +1028,21 @@ function Home() {
                   transition={{ delay: index * 0.1 }}
                   className="group rounded-3xl border border-[#263746]/10 p-8 transition duration-300 hover:-translate-y-2 hover:shadow-xl"
                   style={{
-                    backgroundColor: index === 1 ? C.cream : "#FFFFFF",
+                    backgroundColor:
+                      index % 3 === 1
+                        ? C.softRed
+                        : index % 3 === 2
+                          ? C.cream
+                          : "#FFFFFF",
                   }}
                 >
                   <div className="mb-8 flex items-center justify-between">
                     <div
                       className="rounded-2xl p-4"
                       style={{
-                        backgroundColor: index === 1 ? C.peach : C.cream,
-                        color: C.blue,
+                        backgroundColor:
+                          index % 2 === 0 ? C.softRed : "#E2EFF7",
+                        color: index % 2 === 0 ? C.red : C.blue,
                       }}
                     >
                       <Icon name={service.icon} size={29} />
@@ -869,13 +1055,13 @@ function Home() {
 
                   <h3 className="mb-4 text-xl font-black">{service.title}</h3>
 
-                  <p className="leading-7 text-[#657786]">
+                  <p className="text-sm leading-7 text-[#657786]">
                     {service.description}
                   </p>
 
                   <div
                     className="mt-8 flex items-center gap-2 text-sm font-bold"
-                    style={{ color: C.blue }}
+                    style={{ color: C.red }}
                   >
                     {servicesData.itemFooter}
                     <ArrowUpRight size={17} />
@@ -888,7 +1074,6 @@ function Home() {
       )}
 
       {/* PROJECTS */}
-
       {visible("projects") && (
         <section id="projects" className="px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-7xl">
@@ -896,7 +1081,7 @@ function Home() {
               <div>
                 <p
                   className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                  style={{ color: C.blue }}
+                  style={{ color: C.red }}
                 >
                   {projectsData.eyebrow}
                 </p>
@@ -916,7 +1101,7 @@ function Home() {
                     type="button"
                     onClick={previousSlide}
                     aria-label="Previous project"
-                    className="rounded-xl border border-[#263746]/15 bg-white p-3 transition hover:bg-[#A6C8E2]"
+                    className="rounded-xl border border-[#263746]/15 bg-white p-3 transition hover:bg-[#FCE9E7] hover:text-[#C94B50]"
                   >
                     <ArrowLeft size={21} />
                   </button>
@@ -925,7 +1110,7 @@ function Home() {
                     type="button"
                     onClick={nextSlide}
                     aria-label="Next project"
-                    className="rounded-xl border border-[#263746]/15 bg-white p-3 transition hover:bg-[#F4BAA3]"
+                    className="rounded-xl border border-[#263746]/15 bg-white p-3 transition hover:bg-[#E2EFF7] hover:text-[#619DC6]"
                   >
                     <ArrowRight size={21} />
                   </button>
@@ -954,11 +1139,16 @@ function Home() {
 
                       <div className="absolute -bottom-24 -left-20 h-72 w-72 rounded-full border-[35px] border-white/30" />
 
+                      <div
+                        className="absolute right-10 top-10 h-5 w-5 rounded-full"
+                        style={{ backgroundColor: C.red }}
+                      />
+
                       <div className="relative w-full max-w-md">
                         <div className="mb-4 flex items-center justify-between rounded-t-2xl bg-white px-5 py-3 shadow-sm">
                           <div className="flex gap-2">
+                            <span className="h-3 w-3 rounded-full bg-[#C94B50]" />
                             <span className="h-3 w-3 rounded-full bg-[#F4BAA3]" />
-                            <span className="h-3 w-3 rounded-full bg-[#A6C8E2]" />
                             <span className="h-3 w-3 rounded-full bg-[#619DC6]" />
                           </div>
 
@@ -974,13 +1164,13 @@ function Home() {
                               style={{
                                 backgroundColor:
                                   currentProject.background || C.cream,
-                                color: C.blue,
+                                color: currentProject.accent || C.blue,
                               }}
                             >
                               <Icon name={currentProject.icon} size={40} />
                             </div>
 
-                            <Sparkles size={22} style={{ color: C.blue }} />
+                            <Sparkles size={22} style={{ color: C.red }} />
                           </div>
 
                           <p className="mb-3 text-xs font-black tracking-widest text-[#A0ADB7]">
@@ -996,7 +1186,10 @@ function Home() {
                           </p>
 
                           <div className="mt-7 flex flex-wrap gap-2">
-                            {(currentProject.tech || []).map((tech, index) => (
+                            {(Array.isArray(currentProject.tech)
+                              ? currentProject.tech
+                              : []
+                            ).map((tech, index) => (
                               <span
                                 key={`${tech}-${index}`}
                                 className="rounded-lg px-3 py-2 text-xs font-bold"
@@ -1016,7 +1209,7 @@ function Home() {
                     <div className="flex flex-col justify-center p-8 sm:p-12 lg:p-16">
                       <p
                         className="mb-5 text-xs font-black uppercase tracking-[0.25em]"
-                        style={{ color: C.blue }}
+                        style={{ color: C.red }}
                       >
                         Project {currentProject.number || "01"} /{" "}
                         {String(projects.length).padStart(2, "0")}
@@ -1035,7 +1228,10 @@ function Home() {
                       </h4>
 
                       <div className="flex flex-wrap gap-2">
-                        {(currentProject.tech || []).map((tech, index) => (
+                        {(Array.isArray(currentProject.tech)
+                          ? currentProject.tech
+                          : []
+                        ).map((tech, index) => (
                           <span
                             key={`${tech}-${index}`}
                             className="rounded-full px-4 py-2 text-xs font-bold"
@@ -1054,8 +1250,10 @@ function Home() {
                           href={currentProject.link}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-9 inline-flex w-fit items-center gap-3 rounded-xl px-6 py-4 font-bold text-[#263746] shadow-md transition hover:-translate-y-1"
-                          style={{ backgroundColor: C.peach }}
+                          className="mt-9 inline-flex w-fit items-center gap-3 rounded-xl px-6 py-4 font-bold text-white shadow-md transition hover:-translate-y-1"
+                          style={{
+                            background: `linear-gradient(135deg, ${C.red}, #D87579)`,
+                          }}
                         >
                           {currentProject.linkText || "Explore Project"}
                           <ExternalLink size={18} />
@@ -1085,7 +1283,7 @@ function Home() {
                       style={{
                         width: currentIndex === index ? "42px" : "12px",
                         backgroundColor:
-                          currentIndex === index ? C.blue : "#C9D5DC",
+                          currentIndex === index ? C.red : "#C9D5DC",
                       }}
                     />
                   ))}
@@ -1102,14 +1300,13 @@ function Home() {
       )}
 
       {/* APPROACH */}
-
       {visible("approach") && (
         <section className="border-y border-[#263746]/10 bg-white px-5 py-20 sm:px-8 lg:px-12">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
             <div>
               <p
                 className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                style={{ color: C.blue }}
+                style={{ color: C.red }}
               >
                 {approach.eyebrow}
               </p>
@@ -1117,6 +1314,11 @@ function Home() {
               <h2 className="text-4xl font-black leading-tight sm:text-5xl">
                 {approach.heading}
               </h2>
+
+              <div
+                className="mt-6 h-1.5 w-20 rounded-full"
+                style={{ backgroundColor: C.peach }}
+              />
 
               <p className="mt-6 max-w-lg leading-8 text-[#657786]">
                 {approach.description}
@@ -1128,21 +1330,28 @@ function Home() {
                 const item = normalizeItem(raw);
 
                 return (
-                  <div
+                  <motion.div
                     key={index}
-                    className="rounded-3xl p-7 transition hover:-translate-y-2 hover:shadow-lg"
+                    whileHover={{ y: -7 }}
+                    className="rounded-3xl p-7 shadow-sm transition hover:shadow-lg"
                     style={{
                       backgroundColor:
                         item.background ||
-                        (index % 2 === 0 ? C.peach : C.lightBlue),
+                        (index % 2 === 0 ? C.softRed : "#E2EFF7"),
                     }}
                   >
-                    <Icon name={item.icon} size={30} />
+                    <Icon
+                      name={item.icon}
+                      size={30}
+                      className={
+                        index % 2 === 0 ? "text-[#C94B50]" : "text-[#619DC6]"
+                      }
+                    />
 
                     <h3 className="mt-8 text-sm font-black sm:text-base">
                       {item.label || item.title}
                     </h3>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -1150,8 +1359,7 @@ function Home() {
         </section>
       )}
 
-      {/* CUSTOM SECTIONS FROM DASHBOARD */}
-
+      {/* CUSTOM DASHBOARD SECTIONS */}
       {customSections.map((section) => {
         const content = parseContent(section.content);
 
@@ -1165,7 +1373,7 @@ function Home() {
               {content.eyebrow && (
                 <p
                   className="mb-4 text-xs font-black uppercase tracking-[0.25em]"
-                  style={{ color: C.blue }}
+                  style={{ color: C.red }}
                 >
                   {content.eyebrow}
                 </p>
@@ -1203,12 +1411,22 @@ function Home() {
                     const normalized = normalizeItem(item);
 
                     return (
-                      <div
+                      <motion.div
                         key={index}
-                        className="rounded-2xl border border-[#263746]/10 bg-[#F4F0E2] p-6"
+                        whileHover={{ y: -5 }}
+                        className="rounded-2xl border border-[#263746]/10 p-6"
+                        style={{
+                          backgroundColor:
+                            index % 2 === 0 ? C.softRed : "#E7F0F6",
+                        }}
                       >
                         {normalized.icon && (
-                          <div className="mb-4" style={{ color: C.blue }}>
+                          <div
+                            className="mb-4"
+                            style={{
+                              color: index % 2 === 0 ? C.red : C.blue,
+                            }}
+                          >
                             <Icon name={normalized.icon} size={25} />
                           </div>
                         )}
@@ -1224,7 +1442,7 @@ function Home() {
                             {normalized.description}
                           </p>
                         )}
-                      </div>
+                      </motion.div>
                     );
                   })}
                 </div>
@@ -1235,27 +1453,37 @@ function Home() {
       })}
 
       {/* CONTACT */}
-
       {visible("contact") && (
         <section className="px-5 py-24 sm:px-8 lg:px-12">
           <div
-            className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-7 py-16 text-center sm:px-16 sm:py-20"
-            style={{ backgroundColor: C.dark }}
+            className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] px-7 py-16 text-center shadow-2xl sm:px-16 sm:py-20"
+            style={{
+              background: `linear-gradient(135deg, ${C.dark}, #344D62)`,
+            }}
           >
             <div
               className="pointer-events-none absolute -right-24 -top-32 h-80 w-80 rounded-full blur-3xl"
-              style={{ backgroundColor: "#619DC655" }}
+              style={{ backgroundColor: "#619DC677" }}
             />
 
             <div
               className="pointer-events-none absolute -bottom-36 -left-20 h-80 w-80 rounded-full blur-3xl"
-              style={{ backgroundColor: "#F4BAA344" }}
+              style={{ backgroundColor: "#C94B5066" }}
             />
 
+            <div className="absolute right-12 top-12 hidden h-12 w-12 rounded-full border-8 border-white/10 sm:block" />
+
             <div className="relative">
+              <div
+                className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: "#FFFFFF18", color: C.peach }}
+              >
+                <Mail size={30} />
+              </div>
+
               <p
                 className="mb-5 text-xs font-black uppercase tracking-[0.25em]"
-                style={{ color: C.lightBlue }}
+                style={{ color: C.peach }}
               >
                 {contact.eyebrow}
               </p>
@@ -1270,10 +1498,12 @@ function Home() {
 
               <Link
                 to={contact.buttonLink || "/contact"}
-                className="mt-9 inline-flex items-center gap-3 rounded-xl px-8 py-4 font-black text-[#263746] shadow-lg transition hover:-translate-y-1"
-                style={{ backgroundColor: C.peach }}
+                className="mt-9 inline-flex items-center gap-3 rounded-xl px-8 py-4 font-black text-white shadow-lg transition hover:-translate-y-1"
+                style={{
+                  background: `linear-gradient(135deg, ${C.red}, #D87579)`,
+                }}
               >
-                {contact.buttonText}
+                {contact.buttonText || "Start a Conversation"}
                 <ArrowUpRight size={19} />
               </Link>
             </div>
@@ -1282,12 +1512,12 @@ function Home() {
       )}
 
       {/* FOOTER */}
-
       {visible("footer") && (
         <footer className="border-t border-[#263746]/10 bg-white px-5 py-9 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
             <a href="#home" className="text-xl font-black">
-              {footer.brand || "NEDA.DEV"}
+              <span style={{ color: C.dark }}>{footer.brand || "NEDA"}</span>
+              <span style={{ color: C.red }}>.</span>
             </a>
 
             <p className="text-center text-xs font-medium text-[#87949D]">
@@ -1301,10 +1531,10 @@ function Home() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="GitHub"
-                  className="text-sm font-bold transition hover:-translate-y-1"
+                  className="transition hover:-translate-y-1"
                   style={{ color: C.blue }}
                 >
-                  GH
+                  <GithubIcon size={20} />
                 </a>
               )}
 
@@ -1314,10 +1544,10 @@ function Home() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="text-sm font-bold transition hover:-translate-y-1"
+                  className="transition hover:-translate-y-1"
                   style={{ color: C.blue }}
                 >
-                  in
+                  <LinkedinIcon size={20} />
                 </a>
               )}
             </div>
@@ -1325,6 +1555,7 @@ function Home() {
         </footer>
       )}
 
+      {/* API WARNING */}
       {apiError && (
         <div className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-[#F4BAA3] bg-white px-4 py-3 text-xs font-semibold text-[#657786] shadow-lg">
           Could not load saved homepage content. Default content is displayed.

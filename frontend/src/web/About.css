@@ -1,0 +1,141 @@
+/* =========================================
+   WINTER SANTA DECORATION
+========================================= */
+
+.winter-santa {
+  position: absolute;
+  width: 105px;
+  height: 105px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+}
+
+.santa-icon {
+  position: relative;
+  z-index: 2;
+  font-size: 48px;
+  line-height: 1;
+  filter: drop-shadow(0 5px 5px rgba(38, 55, 70, 0.15));
+  animation: santaFloat 3s ease-in-out infinite;
+}
+
+/* Snow circular ring */
+
+.snow-ring {
+  position: absolute;
+  inset: 5px;
+  border: 2px dashed #fffafa;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(255, 250, 250, 0.65);
+  animation: snowRotate 12s linear infinite;
+}
+
+.snow-ring span {
+  position: absolute;
+  color: #ffffff;
+  font-size: 17px;
+  text-shadow: 0 1px 5px rgba(97, 157, 198, 0.35);
+}
+
+.snow-ring span:nth-child(1) {
+  top: -9px;
+  left: 48%;
+}
+
+.snow-ring span:nth-child(2) {
+  right: -8px;
+  top: 45%;
+}
+
+.snow-ring span:nth-child(3) {
+  bottom: -9px;
+  left: 45%;
+}
+
+.snow-ring span:nth-child(4) {
+  left: -8px;
+  top: 45%;
+}
+
+/* Floating snowflakes */
+
+.winter-snow {
+  position: absolute;
+  z-index: 3;
+  color: #fffafa;
+  font-size: 17px;
+  text-shadow: 0 1px 5px rgba(97, 157, 198, 0.4);
+  animation: snowFall 3s ease-in-out infinite;
+}
+
+.snow-one {
+  top: 0;
+  right: -8px;
+}
+
+.snow-two {
+  bottom: 0;
+  left: -8px;
+  animation-delay: 1.5s;
+}
+
+/* Animations */
+
+@keyframes santaFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes snowRotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes snowFall {
+  0%,
+  100% {
+    transform: translateY(-5px);
+    opacity: 0.5;
+  }
+
+  50% {
+    transform: translateY(7px);
+    opacity: 1;
+  }
+}
+
+/* Mobile adjustment */
+
+@media (max-width: 640px) {
+  .winter-santa {
+    width: 85px;
+    height: 85px;
+  }
+
+  .santa-icon {
+    font-size: 40px;
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-icon,
+  .snow-ring,
+  .winter-snow {
+    animation: none;
+  }
+}
