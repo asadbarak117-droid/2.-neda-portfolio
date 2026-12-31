@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../lib/api";
+
 import {
   UserRound,
   GraduationCap,
@@ -82,6 +83,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "education",
     title: "Education",
@@ -114,6 +116,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "journey",
     title: "Development Journey",
@@ -163,6 +166,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "skills",
     title: "Technical Skills",
@@ -204,6 +208,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "projects",
     title: "Projects & Experience",
@@ -240,6 +245,7 @@ const DEFAULT_SECTIONS = [
       note: "These are personal learning and development projects, not claims of professional employment experience.",
     },
   },
+
   {
     sectionKey: "languages",
     title: "Languages & Learning",
@@ -259,6 +265,7 @@ const DEFAULT_SECTIONS = [
       learningLabel: "Always growing",
     },
   },
+
   {
     sectionKey: "interests",
     title: "My Interests",
@@ -278,6 +285,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "goals",
     title: "Career Goals & Future Vision",
@@ -312,6 +320,7 @@ const DEFAULT_SECTIONS = [
       ],
     },
   },
+
   {
     sectionKey: "contact",
     title: "About Contact",
@@ -325,6 +334,7 @@ const DEFAULT_SECTIONS = [
       linkedin: "https://www.linkedin.com/in/neda-barakzai-3697353a0",
     },
   },
+
   {
     sectionKey: "footer",
     title: "About Footer",
@@ -427,6 +437,7 @@ function getItemCount(content) {
 
 function isVisibleValue(value) {
   if (value === undefined || value === null) return true;
+
   return !(
     value === false ||
     value === 0 ||
@@ -435,21 +446,50 @@ function isVisibleValue(value) {
   );
 }
 
-function createItemTemplate(key, currentArray = []) {
+// ------------------------------------------------------
+// CREATE NEW ARRAY ITEM
+// ------------------------------------------------------
+
+function createItemTemplate(
+  key,
+  currentArray = [],
+  sectionKey = "",
+  path = [],
+) {
   const first = currentArray[0];
 
+  // Special project template
+  if (sectionKey === "projects" && path.join(".") === "items") {
+    return {
+      title: "New Project",
+      category: "WEB DEVELOPMENT PROJECT",
+      description: "",
+      technologies: ["React", "JavaScript", "Node.js"],
+      link: "",
+      number: String(currentArray.length + 1).padStart(2, "0"),
+      icon: "BriefcaseBusiness",
+      color: "#A6C8E2",
+    };
+  }
+
+  // Templates for other sections
   if (typeof first === "string") return "New Item";
   if (typeof first === "number") return 0;
   if (typeof first === "boolean") return false;
 
   const templates = {
-    stats: { value: "New", label: "New label" },
+    stats: {
+      value: "New",
+      label: "New label",
+    },
+
     items: {
       title: "New Item",
       description: "",
       icon: "Code2",
       number: String(currentArray.length + 1).padStart(2, "0"),
     },
+
     groups: {
       title: "New Group",
       icon: "Code2",
@@ -457,7 +497,12 @@ function createItemTemplate(key, currentArray = []) {
       color: "#A6C8E2",
       skills: ["New Skill"],
     },
-    languages: { language: "New Language", level: "Level" },
+
+    languages: {
+      language: "New Language",
+      level: "Level",
+    },
+
     skills: "New Skill",
     technologies: "New Technology",
   };
@@ -563,6 +608,7 @@ export default function AboutManagement() {
         if (!aboutPage?.id) {
           const refreshedResponse = await apiRequest("/admin/pages");
           const refreshedData = getData(refreshedResponse);
+
           aboutPage = (refreshedData.pages || []).find(
             (page) => String(page.slug).toLowerCase() === "about",
           );
@@ -846,6 +892,7 @@ export default function AboutManagement() {
     const isArray = Array.isArray(value);
     const isObject = value !== null && typeof value === "object" && !isArray;
 
+    // ARRAY FIELD
     if (isArray) {
       return (
         <div
@@ -855,7 +902,9 @@ export default function AboutManagement() {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <Database size={17} className="text-[#619DC6]" />
+
               <span className="font-bold">{label}</span>
+
               <span className="rounded-full bg-[#A6C8E2]/40 px-2 py-1 text-xs font-bold">
                 {value.length} items
               </span>
@@ -868,7 +917,12 @@ export default function AboutManagement() {
                   addNestedValue(
                     current,
                     path,
-                    createItemTemplate(label, value),
+                    createItemTemplate(
+                      label,
+                      value,
+                      editingSection?.sectionKey,
+                      path,
+                    ),
                   ),
                 )
               }
@@ -917,6 +971,7 @@ export default function AboutManagement() {
       );
     }
 
+    // OBJECT FIELD
     if (isObject) {
       return (
         <div
@@ -939,6 +994,7 @@ export default function AboutManagement() {
       setFormData((current) => updateNestedValue(current, path, nextValue));
     };
 
+    // BOOLEAN FIELD
     if (typeof value === "boolean") {
       return (
         <label
@@ -946,6 +1002,7 @@ export default function AboutManagement() {
           className="flex cursor-pointer items-center justify-between rounded-xl border border-[#263746]/10 bg-white p-4"
         >
           <span className="text-sm font-semibold">{label}</span>
+
           <input
             type="checkbox"
             checked={value}
@@ -961,6 +1018,7 @@ export default function AboutManagement() {
       (value.length > 90 ||
         /description|paragraph|heading|copyright|note/i.test(label));
 
+    // TEXT FIELD
     return (
       <div key={pathKey} className="space-y-2">
         <label className="block text-xs font-bold uppercase tracking-wider text-[#657786]">
@@ -1016,6 +1074,7 @@ export default function AboutManagement() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
         <LoaderCircle size={38} className="animate-spin text-[#619DC6]" />
+
         <p className="text-sm font-semibold text-[#657786]">
           Loading About Management...
         </p>
@@ -1056,6 +1115,8 @@ export default function AboutManagement() {
           Refresh
         </button>
       </div>
+
+      {/* NOTICE */}
 
       {notice && (
         <div
@@ -1127,6 +1188,7 @@ export default function AboutManagement() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-xl font-black">About Page Sections</h2>
+
           <p className="mt-1 text-sm text-[#657786]">
             Edit and manage each section of your About page.
           </p>
@@ -1137,6 +1199,7 @@ export default function AboutManagement() {
             size={17}
             className="absolute left-3 top-1/2 -translate-y-1/2 text-[#87949D]"
           />
+
           <input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
@@ -1248,7 +1311,9 @@ export default function AboutManagement() {
         {filteredSections.length === 0 && (
           <div className="rounded-2xl border border-dashed border-[#263746]/20 bg-white px-6 py-16 text-center">
             <Search size={30} className="mx-auto text-[#619DC6]" />
+
             <h3 className="mt-4 font-black">No sections found</h3>
+
             <p className="mt-2 text-sm text-[#657786]">
               Try another search term.
             </p>
@@ -1274,6 +1339,7 @@ export default function AboutManagement() {
                   <h2 className="truncate text-lg font-black sm:text-xl">
                     Edit {editingSection.title}
                   </h2>
+
                   <p className="text-xs text-[#87949D]">
                     Update your About page content.
                   </p>
@@ -1339,6 +1405,7 @@ export default function AboutManagement() {
                   ) : (
                     <Save size={17} />
                   )}
+
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
@@ -1359,6 +1426,7 @@ function SummaryCard({ label, value, detail, icon: Icon, background }) {
     <div className="rounded-2xl border border-[#263746]/10 bg-white p-5 shadow-sm">
       <div className="mb-4 flex items-center justify-between">
         <span className="text-sm font-semibold text-[#657786]">{label}</span>
+
         <div
           className="rounded-xl p-3"
           style={{ backgroundColor: background, color: C.blue }}
