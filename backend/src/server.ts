@@ -16,6 +16,7 @@ import authRoutes from "./routes/authRoutes";
 import publicRoutes from "./routes/publicRoutes";
 
 // Admin API Routes
+import dashboardRoutes from "./routes/dashboardRoutes";
 import contactAdminRoutes from "./routes/contactAdminRoutes";
 import projectRoutes from "./routes/projectRoutes";
 import skillRoutes from "./routes/skillRoutes";
@@ -39,16 +40,27 @@ import { notFound } from "./middleware/notFound";
 // Application
 const app = express();
 
-// Use Render's assigned PORT in production
+// Server Port
 const PORT = Number(process.env.PORT) || 5000;
 
 // Security Headers
 app.use(helmet());
 
 // CORS Configuration
+const allowedOrigins = (process.env.FRONTEND_URL || "http://localhost:5173")
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin.replace(/\/$/, ""))) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     credentials: true,
   }),
@@ -69,7 +81,7 @@ const apiLimiter = rateLimit({
   skip: () => process.env.NODE_ENV !== "production",
 });
 
-// Apply General Rate Limiting
+// Apply Rate Limiting
 app.use("/api", apiLimiter);
 
 // Origin Protection
@@ -89,16 +101,23 @@ app.use("/api/auth", authRoutes);
 app.use("/api/public", publicRoutes);
 
 // Protected Admin APIs
+app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/contact", contactAdminRoutes);
+
 app.use("/api/admin/projects", projectRoutes);
 app.use("/api/admin/skills", skillRoutes);
 app.use("/api/admin/services", serviceRoutes);
+
 app.use("/api/admin/education", educationRoutes);
 app.use("/api/admin/experience", experienceRoutes);
+
 app.use("/api/admin/goals", goalRoutes);
 app.use("/api/admin/interests", interestRoutes);
 app.use("/api/admin/social-links", socialLinkRoutes);
+
 app.use("/api/admin/site-settings", siteSettingsRoutes);
+
+// Page Management APIs
 app.use("/api/admin/pages", pageRoutes);
 app.use("/api/admin/page-sections", pageSectionRoutes);
 
@@ -117,15 +136,12 @@ const server = app.listen(PORT, "0.0.0.0", () => {
 let isShuttingDown = false;
 
 const shutdown = (signal: string): void => {
-  if (isShuttingDown) {
-    return;
-  }
+  if (isShuttingDown) return;
 
   isShuttingDown = true;
 
   console.log(`\n${signal} received. Starting graceful shutdown...`);
 
-  // Force shutdown if graceful shutdown takes too long
   const forceExitTimer = setTimeout(() => {
     console.error("Graceful shutdown timed out.");
     process.exit(1);
@@ -133,17 +149,14 @@ const shutdown = (signal: string): void => {
 
   forceExitTimer.unref();
 
-  // Stop accepting new HTTP connections
   server.close((error) => {
     if (error) {
       console.error("HTTP server shutdown error:", error);
-
       process.exitCode = 1;
     } else {
       console.log("HTTP server closed successfully.");
     }
 
-    // Close PostgreSQL connection pool
     pool
       .end()
       .then(() => {
@@ -151,26 +164,23 @@ const shutdown = (signal: string): void => {
       })
       .catch((dbError: Error) => {
         console.error("Database shutdown error:", dbError);
-
         process.exitCode = 1;
       })
       .finally(() => {
         clearTimeout(forceExitTimer);
-
         console.log("Backend shutdown completed.");
       });
   });
 
-  // Close idle connections
   server.closeIdleConnections();
 };
 
-// Handle terminal interruption
+// Handle Terminal Interruption
 process.on("SIGINT", () => {
   shutdown("SIGINT");
 });
 
-// Handle production termination signal
+// Handle Production Termination
 process.on("SIGTERM", () => {
   shutdown("SIGTERM");
 });

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import {
   Mail,
@@ -9,6 +9,8 @@ import {
   BriefcaseBusiness,
   CheckCircle2,
   Sparkles,
+  AlertCircle,
+  LoaderCircle,
 } from "lucide-react";
 
 function GithubIcon({ size = 21 }) {
@@ -27,7 +29,112 @@ function LinkedinIcon({ size = 21 }) {
   );
 }
 
+const DEFAULT_SECTIONS = {
+  hero: {
+    badge: "GET IN TOUCH",
+    heading: "Let's Talk",
+    description:
+      "Have a project idea, collaboration opportunity, or just want to connect? I'd love to hear from you.",
+  },
+
+  intro: {
+    heading: "Let's Build Something Meaningful.",
+    description:
+      "I'm interested in connecting with developers, learning from others, and exploring meaningful technology projects.",
+  },
+
+  contact_info: {
+    email: "your-email@example.com",
+    emailText: "Let's talk about your idea",
+    github: "https://github.com/asadbarak117-droid",
+    githubText: "Explore my projects",
+    linkedin: "https://www.linkedin.com/in/neda-barakzai-3697353a0",
+    linkedinText: "Connect professionally",
+    location: "Kabul, Afghanistan",
+  },
+
+  opportunities: {
+    heading: "Open to Opportunities",
+    description:
+      "Interested in collaboration, internships, learning opportunities, and creative development projects.",
+    status: "Available for meaningful projects",
+  },
+
+  form: {
+    badge: "PROJECT REQUEST",
+    heading: "Tell Me About Your Idea",
+    description:
+      "Share a few details about your project or opportunity. I'll be happy to hear from you.",
+    nameLabel: "Your Name",
+    emailLabel: "Email Address",
+    subjectLabel: "Subject",
+    serviceLabel: "Request Type",
+    budgetLabel: "Budget (Optional)",
+    messageLabel: "Project Details",
+    submitText: "Send Request",
+    successMessage:
+      "Your message has been sent successfully! Thank you for contacting me. I'll get back to you soon.",
+    privacyText: "Your information will be used to respond to your request.",
+    serviceOptions: [
+      "Website Development",
+      "Frontend Development",
+      "Backend Development",
+      "Full-Stack Project",
+      "Collaboration",
+      "Internship Opportunity",
+      "Other",
+    ],
+    budgetOptions: [
+      "Not decided",
+      "Under $100",
+      "$100 - $500",
+      "$500 - $1000",
+      "$1000+",
+      "Unpaid Collaboration",
+    ],
+  },
+
+  footer: {
+    text: "Have a great idea?",
+    highlight: "Let's make it happen.",
+  },
+};
+
+function getSections(result) {
+  const candidates = [
+    result?.data?.sections,
+    result?.sections,
+    result?.data?.page?.sections,
+    result?.page?.sections,
+    result?.data?.data?.sections,
+  ];
+
+  return candidates.find(Array.isArray) || [];
+}
+
+function parseContent(content) {
+  if (!content) return {};
+
+  if (typeof content === "object" && !Array.isArray(content)) {
+    return content;
+  }
+
+  if (typeof content === "string") {
+    try {
+      const parsed = JSON.parse(content);
+      return typeof parsed === "object" && parsed !== null ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  return {};
+}
+
 function Contact() {
+  const [sections, setSections] = useState(DEFAULT_SECTIONS);
+  const [pageLoading, setPageLoading] = useState(true);
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -38,9 +145,76 @@ function Contact() {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  // Replace this with your real email address.
-  const emailAddress = "your-email@example.com";
+  useEffect(() => {
+    let active = true;
+
+    async function loadContactPage() {
+      try {
+        const response = await fetch("/api/public/pages/contact");
+
+        if (!response.ok) {
+          throw new Error("Could not load Contact page.");
+        }
+
+        const result = await response.json();
+        const savedSections = getSections(result);
+
+        const updatedSections = { ...DEFAULT_SECTIONS };
+
+        savedSections.forEach((section) => {
+          if (!section?.section_key) return;
+
+          const key = section.section_key;
+
+          if (!Object.prototype.hasOwnProperty.call(DEFAULT_SECTIONS, key)) {
+            return;
+          }
+
+          if (section.is_visible === false) {
+            updatedSections[key] = {
+              ...DEFAULT_SECTIONS[key],
+              _hidden: true,
+            };
+            return;
+          }
+
+          const content = parseContent(section.content);
+
+          updatedSections[key] = {
+            ...DEFAULT_SECTIONS[key],
+            ...content,
+            _hidden: false,
+          };
+        });
+
+        if (active) {
+          setSections(updatedSections);
+        }
+      } catch (err) {
+        console.error("Contact page loading error:", err);
+      } finally {
+        if (active) setPageLoading(false);
+      }
+    }
+
+    loadContactPage();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const hero = sections.hero;
+  const intro = sections.intro;
+  const contactInfo = sections.contact_info;
+  const opportunities = sections.opportunities;
+  const contactForm = sections.form;
+  const footer = sections.footer;
+
+  const emailAddress = contactInfo.email;
 
   const handleChange = (e) => {
     setFormData((previous) => ({
@@ -49,377 +223,459 @@ function Contact() {
     }));
 
     setSubmitted(false);
+    setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const emailBody = `
-Name: ${formData.name}
-Email: ${formData.email}
-Subject: ${formData.subject}
-Service: ${formData.service}
+    setSubmitting(true);
+    setSubmitted(false);
+    setError("");
+
+    const message = `
+Request Type: ${formData.service}
 Budget: ${formData.budget || "Not specified"}
 
-Message:
+Project Details:
 ${formData.message}
-    `;
+    `.trim();
 
-    const mailtoLink = `mailto:${emailAddress}?subject=${encodeURIComponent(
-      formData.subject || "Project Request",
-    )}&body=${encodeURIComponent(emailBody)}`;
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          subject: formData.subject,
+          message,
+        }),
+      });
 
-    window.location.href = mailtoLink;
-    setSubmitted(true);
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to send your message.");
+      }
+
+      setSubmitted(true);
+
+      setFormData({
+        name: "",
+        email: "",
+        subject: "",
+        service: "",
+        budget: "",
+        message: "",
+      });
+    } catch (err) {
+      setError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const contactItems = [
     {
       icon: Mail,
       title: "Email",
-      value: "Let's talk about your idea",
+      value: contactInfo.emailText,
       link: `mailto:${emailAddress}`,
       external: false,
+      hidden: !emailAddress,
     },
     {
       icon: GithubIcon,
       title: "GitHub",
-      value: "Explore my projects",
-      link: "https://github.com/asadbarak117-droid",
+      value: contactInfo.githubText,
+      link: contactInfo.github,
       external: true,
+      hidden: !contactInfo.github,
     },
     {
       icon: LinkedinIcon,
       title: "LinkedIn",
-      value: "Connect professionally",
-      link: "https://www.linkedin.com/in/neda-barakzai-3697353a0",
+      value: contactInfo.linkedinText,
+      link: contactInfo.linkedin,
       external: true,
+      hidden: !contactInfo.linkedin,
     },
   ];
 
+  const serviceOptions = Array.isArray(contactForm.serviceOptions)
+    ? contactForm.serviceOptions
+    : DEFAULT_SECTIONS.form.serviceOptions;
+
+  const budgetOptions = Array.isArray(contactForm.budgetOptions)
+    ? contactForm.budgetOptions
+    : DEFAULT_SECTIONS.form.budgetOptions;
+
   const inputClass =
-    "w-full rounded-xl border border-[#A6C8E2]/60 bg-white px-4 py-3.5 text-[#263C50] outline-none transition-all placeholder:text-[#8295A4] focus:border-[#619DC6] focus:ring-4 focus:ring-[#619DC6]/10";
+    "w-full rounded-xl border border-[#A6C8E2]/60 bg-white px-4 py-3.5 text-[#263C50] outline-none transition-all placeholder:text-[#8295A4] focus:border-[#619DC6] focus:ring-4 focus:ring-[#619DC6]/10 disabled:cursor-not-allowed disabled:opacity-60";
 
   const labelClass = "mb-2 block text-sm font-semibold text-[#354B5E]";
 
+  if (pageLoading) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#F4F0E2]">
+        <LoaderCircle className="animate-spin text-[#619DC6]" size={36} />
+      </main>
+    );
+  }
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#F4F0E2] px-5 pb-24 pt-32 text-[#24394C] sm:px-8">
-      {/* Decorative background */}
       <div className="pointer-events-none absolute -left-32 top-40 h-80 w-80 rounded-full bg-[#F4BAA3]/40 blur-[100px]" />
       <div className="pointer-events-none absolute -right-32 top-72 h-96 w-96 rounded-full bg-[#A6C8E2]/50 blur-[120px]" />
       <div className="pointer-events-none absolute bottom-10 left-1/3 h-64 w-64 rounded-full bg-[#F4BAA3]/20 blur-[100px]" />
 
       <div className="relative z-10 mx-auto max-w-7xl">
-        {/* Page heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 25 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
-          className="mb-16 text-center"
-        >
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/30 bg-white/70 px-5 py-2 text-sm font-semibold text-[#619DC6] shadow-sm">
-            <Sparkles size={16} />
-            GET IN TOUCH
-          </div>
+        {!hero._hidden && (
+          <motion.div
+            initial={{ opacity: 0, y: 25 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7 }}
+            className="mb-16 text-center"
+          >
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#619DC6]/30 bg-white/70 px-5 py-2 text-sm font-semibold text-[#619DC6] shadow-sm">
+              <Sparkles size={16} />
+              {hero.badge}
+            </div>
 
-          <h1 className="text-5xl font-extrabold tracking-tight text-[#24394C] sm:text-7xl">
-            Let's Talk
-            <span className="text-[#619DC6]">.</span>
-          </h1>
+            <h1 className="text-5xl font-extrabold tracking-tight text-[#24394C] sm:text-7xl">
+              {hero.heading}
+              <span className="text-[#619DC6]">.</span>
+            </h1>
 
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-[#71808D] sm:text-lg">
-            Have a project idea, collaboration opportunity, or just want to
-            connect? I'd love to hear from you.
-          </p>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-[#71808D] sm:text-lg">
+              {hero.description}
+            </p>
 
-          <div className="mx-auto mt-8 h-1.5 w-24 rounded-full bg-gradient-to-r from-[#F4BAA3] to-[#619DC6]" />
-        </motion.div>
+            <div className="mx-auto mt-8 h-1.5 w-24 rounded-full bg-gradient-to-r from-[#F4BAA3] to-[#619DC6]" />
+          </motion.div>
+        )}
 
         <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Left information section */}
           <motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.7 }}
             className="space-y-6"
           >
-            <div className="rounded-3xl border border-white bg-white/80 p-7 shadow-xl shadow-[#619DC6]/10 backdrop-blur-sm sm:p-9">
-              <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A6C8E2]/30 text-[#619DC6]">
-                <MessageCircle size={27} />
-              </div>
-
-              <p className="mb-2 text-sm font-bold uppercase tracking-widest text-[#619DC6]">
-                Let's Connect
-              </p>
-
-              <h2 className="text-3xl font-bold leading-tight text-[#24394C]">
-                Let's Build Something Meaningful.
-              </h2>
-
-              <p className="mt-4 leading-7 text-[#71808D]">
-                I'm interested in connecting with developers, learning from
-                others, and exploring meaningful technology projects.
-              </p>
-
-              <div className="mt-9 space-y-2">
-                {contactItems.map((item, index) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <motion.a
-                      key={item.title}
-                      href={item.link}
-                      target={item.external ? "_blank" : undefined}
-                      rel={item.external ? "noopener noreferrer" : undefined}
-                      whileHover={{ x: 5 }}
-                      className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F0E2]"
-                    >
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#A6C8E2]/30 text-[#619DC6] transition-all group-hover:bg-[#619DC6] group-hover:text-white">
-                        <Icon size={21} />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <h3 className="font-bold text-[#354B5E]">
-                          {item.title}
-                        </h3>
-                        <p className="mt-1 text-sm text-[#84919C]">
-                          {item.value}
-                        </p>
-                      </div>
-
-                      <ArrowUpRight
-                        size={19}
-                        className="text-[#A6C8E2] transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#619DC6]"
-                      />
-                    </motion.a>
-                  );
-                })}
-              </div>
-
-              <div className="mt-7 border-t border-[#A6C8E2]/40 pt-6">
-                <div className="flex items-center gap-3 text-[#536A7D]">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4BAA3]/30 text-[#C57C61]">
-                    <MapPin size={19} />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold">Location</p>
-                    <p className="text-sm text-[#84919C]">Kabul, Afghanistan</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Opportunities card */}
-            <div className="relative overflow-hidden rounded-3xl bg-[#24394C] p-8 text-white shadow-xl shadow-[#24394C]/15">
-              <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#619DC6]/30 blur-2xl" />
-              <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-[#F4BAA3]/20 blur-2xl" />
-
-              <div className="relative">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-[#F4BAA3]">
-                  <BriefcaseBusiness size={25} />
+            {!intro._hidden && (
+              <div className="rounded-3xl border border-white bg-white/80 p-7 shadow-xl shadow-[#619DC6]/10 backdrop-blur-sm sm:p-9">
+                <div className="mb-7 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#A6C8E2]/30 text-[#619DC6]">
+                  <MessageCircle size={27} />
                 </div>
 
-                <h3 className="mt-5 text-2xl font-bold">
-                  Open to Opportunities
-                </h3>
-
-                <p className="mt-3 text-sm leading-7 text-white/70">
-                  Interested in collaboration, internships, learning
-                  opportunities, and creative development projects.
+                <p className="mb-2 text-sm font-bold uppercase tracking-widest text-[#619DC6]">
+                  Let's Connect
                 </p>
 
-                <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F4BAA3] px-4 py-2 text-xs font-bold text-[#24394C]">
-                  <span className="h-2 w-2 rounded-full bg-[#619DC6]" />
-                  Available for meaningful projects
+                <h2 className="text-3xl font-bold leading-tight text-[#24394C]">
+                  {intro.heading}
+                </h2>
+
+                <p className="mt-4 leading-7 text-[#71808D]">
+                  {intro.description}
+                </p>
+
+                {!contactInfo._hidden && (
+                  <div className="mt-9 space-y-2">
+                    {contactItems
+                      .filter((item) => !item.hidden)
+                      .map((item) => {
+                        const Icon = item.icon;
+
+                        return (
+                          <motion.a
+                            key={item.title}
+                            href={item.link}
+                            target={item.external ? "_blank" : undefined}
+                            rel={
+                              item.external ? "noopener noreferrer" : undefined
+                            }
+                            whileHover={{ x: 5 }}
+                            className="group flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-[#F4F0E2]"
+                          >
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#A6C8E2]/30 text-[#619DC6] transition-all group-hover:bg-[#619DC6] group-hover:text-white">
+                              <Icon size={21} />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <h3 className="font-bold text-[#354B5E]">
+                                {item.title}
+                              </h3>
+                              <p className="mt-1 text-sm text-[#84919C]">
+                                {item.value}
+                              </p>
+                            </div>
+
+                            <ArrowUpRight
+                              size={19}
+                              className="text-[#A6C8E2] transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[#619DC6]"
+                            />
+                          </motion.a>
+                        );
+                      })}
+                  </div>
+                )}
+
+                {!contactInfo._hidden && contactInfo.location && (
+                  <div className="mt-7 border-t border-[#A6C8E2]/40 pt-6">
+                    <div className="flex items-center gap-3 text-[#536A7D]">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F4BAA3]/30 text-[#C57C61]">
+                        <MapPin size={19} />
+                      </div>
+                      <div>
+                        <p className="text-sm font-bold">Location</p>
+                        <p className="text-sm text-[#84919C]">
+                          {contactInfo.location}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!opportunities._hidden && (
+              <div className="relative overflow-hidden rounded-3xl bg-[#24394C] p-8 text-white shadow-xl shadow-[#24394C]/15">
+                <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#619DC6]/30 blur-2xl" />
+                <div className="absolute -bottom-16 -left-10 h-40 w-40 rounded-full bg-[#F4BAA3]/20 blur-2xl" />
+
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 text-[#F4BAA3]">
+                    <BriefcaseBusiness size={25} />
+                  </div>
+
+                  <h3 className="mt-5 text-2xl font-bold">
+                    {opportunities.heading}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-7 text-white/70">
+                    {opportunities.description}
+                  </p>
+
+                  <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F4BAA3] px-4 py-2 text-xs font-bold text-[#24394C]">
+                    <span className="h-2 w-2 rounded-full bg-[#619DC6]" />
+                    {opportunities.status}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </motion.div>
 
-          {/* Contact form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.7 }}
-            className="rounded-3xl border border-white bg-white/90 p-6 shadow-2xl shadow-[#619DC6]/10 backdrop-blur-sm sm:p-10"
-          >
-            <div className="mb-8">
-              <p className="text-sm font-bold uppercase tracking-widest text-[#619DC6]">
-                PROJECT REQUEST
-              </p>
+          {!contactForm._hidden && (
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.7 }}
+              className="rounded-3xl border border-white bg-white/90 p-6 shadow-2xl shadow-[#619DC6]/10 backdrop-blur-sm sm:p-10"
+            >
+              <div className="mb-8">
+                <p className="text-sm font-bold uppercase tracking-widest text-[#619DC6]">
+                  {contactForm.badge}
+                </p>
 
-              <h2 className="mt-3 text-3xl font-bold text-[#24394C]">
-                Tell Me About Your Idea
-              </h2>
+                <h2 className="mt-3 text-3xl font-bold text-[#24394C]">
+                  {contactForm.heading}
+                </h2>
 
-              <p className="mt-3 text-sm leading-7 text-[#84919C]">
-                Share a few details about your project or opportunity. I'll be
-                happy to hear from you.
-              </p>
-            </div>
+                <p className="mt-3 text-sm leading-7 text-[#84919C]">
+                  {contactForm.description}
+                </p>
+              </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid gap-5 sm:grid-cols-2">
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-name" className={labelClass}>
+                      {contactForm.nameLabel} *
+                    </label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      placeholder="Enter your name"
+                      required
+                      minLength={2}
+                      maxLength={100}
+                      disabled={submitting}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-email" className={labelClass}>
+                      {contactForm.emailLabel} *
+                    </label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="example@email.com"
+                      required
+                      disabled={submitting}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <label htmlFor="contact-name" className={labelClass}>
-                    Your Name *
+                  <label htmlFor="contact-subject" className={labelClass}>
+                    {contactForm.subjectLabel} *
                   </label>
                   <input
-                    id="contact-name"
+                    id="contact-subject"
                     type="text"
-                    name="name"
-                    value={formData.name}
+                    name="subject"
+                    value={formData.subject}
                     onChange={handleChange}
-                    placeholder="Enter your name"
+                    placeholder="What is your request about?"
                     required
+                    minLength={3}
+                    maxLength={150}
+                    disabled={submitting}
                     className={inputClass}
                   />
                 </div>
 
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="contact-service" className={labelClass}>
+                      {contactForm.serviceLabel} *
+                    </label>
+                    <select
+                      id="contact-service"
+                      name="service"
+                      value={formData.service}
+                      onChange={handleChange}
+                      required
+                      disabled={submitting}
+                      className={`${inputClass} text-[#536A7D]`}
+                    >
+                      <option value="">Select a request</option>
+                      {serviceOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="contact-budget" className={labelClass}>
+                      {contactForm.budgetLabel}
+                    </label>
+                    <select
+                      id="contact-budget"
+                      name="budget"
+                      value={formData.budget}
+                      onChange={handleChange}
+                      disabled={submitting}
+                      className={`${inputClass} text-[#536A7D]`}
+                    >
+                      <option value="">Select your budget</option>
+                      {budgetOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
                 <div>
-                  <label htmlFor="contact-email" className={labelClass}>
-                    Email Address *
+                  <label htmlFor="contact-message" className={labelClass}>
+                    {contactForm.messageLabel} *
                   </label>
-                  <input
-                    id="contact-email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    value={formData.message}
                     onChange={handleChange}
-                    placeholder="example@email.com"
+                    placeholder="Tell me about your project, idea, or request..."
+                    rows={6}
                     required
-                    className={inputClass}
+                    minLength={10}
+                    maxLength={2500}
+                    disabled={submitting}
+                    className={`${inputClass} resize-none`}
                   />
                 </div>
-              </div>
 
-              <div>
-                <label htmlFor="contact-subject" className={labelClass}>
-                  Subject *
-                </label>
-                <input
-                  id="contact-subject"
-                  type="text"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  placeholder="What is your request about?"
-                  required
-                  className={inputClass}
-                />
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="contact-service" className={labelClass}>
-                    Request Type *
-                  </label>
-                  <select
-                    id="contact-service"
-                    name="service"
-                    value={formData.service}
-                    onChange={handleChange}
-                    required
-                    className={`${inputClass} text-[#536A7D]`}
+                {submitted && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-start gap-3 rounded-xl border border-[#619DC6]/30 bg-[#A6C8E2]/20 p-4 text-sm text-[#354B5E]"
                   >
-                    <option value="">Select a request</option>
-                    <option value="Website Development">
-                      Website Development
-                    </option>
-                    <option value="Frontend Development">
-                      Frontend Development
-                    </option>
-                    <option value="Backend Development">
-                      Backend Development
-                    </option>
-                    <option value="Full-Stack Project">
-                      Full-Stack Project
-                    </option>
-                    <option value="Collaboration">Collaboration</option>
-                    <option value="Internship Opportunity">
-                      Internship Opportunity
-                    </option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
+                    <CheckCircle2
+                      size={20}
+                      className="shrink-0 text-[#619DC6]"
+                    />
+                    <span>{contactForm.successMessage}</span>
+                  </motion.div>
+                )}
 
-                <div>
-                  <label htmlFor="contact-budget" className={labelClass}>
-                    Budget (Optional)
-                  </label>
-                  <select
-                    id="contact-budget"
-                    name="budget"
-                    value={formData.budget}
-                    onChange={handleChange}
-                    className={`${inputClass} text-[#536A7D]`}
+                {error && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
                   >
-                    <option value="">Select your budget</option>
-                    <option value="Not decided">Not decided</option>
-                    <option value="Under $100">Under $100</option>
-                    <option value="$100 - $500">$100 - $500</option>
-                    <option value="$500 - $1000">$500 - $1000</option>
-                    <option value="$1000+">$1000+</option>
-                    <option value="Unpaid Collaboration">
-                      Unpaid Collaboration
-                    </option>
-                  </select>
-                </div>
-              </div>
+                    <AlertCircle size={20} className="shrink-0" />
+                    <span>{error}</span>
+                  </motion.div>
+                )}
 
-              <div>
-                <label htmlFor="contact-message" className={labelClass}>
-                  Project Details *
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  placeholder="Tell me about your project, idea, or request..."
-                  rows={6}
-                  required
-                  className={`${inputClass} resize-none`}
-                />
-              </div>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#619DC6] px-6 py-4 font-bold text-white shadow-lg shadow-[#619DC6]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#4C8BB7] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                >
+                  {submitting ? (
+                    <>
+                      Sending...
+                      <LoaderCircle size={19} className="animate-spin" />
+                    </>
+                  ) : (
+                    <>
+                      {contactForm.submitText}
+                      <Send
+                        size={19}
+                        className="transition-transform group-hover:translate-x-1"
+                      />
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="submit"
-                className="group flex w-full items-center justify-center gap-3 rounded-xl bg-[#619DC6] px-6 py-4 font-bold text-white shadow-lg shadow-[#619DC6]/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#4C8BB7] hover:shadow-xl"
-              >
-                Send Request
-                <Send
-                  size={19}
-                  className="transition-transform group-hover:translate-x-1"
-                />
-              </button>
-
-              {submitted && (
-                <div className="flex items-start gap-3 rounded-xl border border-[#619DC6]/30 bg-[#A6C8E2]/20 p-4 text-sm text-[#354B5E]">
-                  <CheckCircle2 size={20} className="shrink-0 text-[#619DC6]" />
-                  <span>
-                    Your email application should open with your request. Please
-                    review and send the email there.
-                  </span>
-                </div>
-              )}
-
-              <p className="text-center text-xs leading-6 text-[#9AA5AD]">
-                Your information will be used to respond to your request.
-              </p>
-            </form>
-          </motion.div>
+                <p className="text-center text-xs leading-6 text-[#9AA5AD]">
+                  {contactForm.privacyText}
+                </p>
+              </form>
+            </motion.div>
+          )}
         </div>
 
-        {/* Bottom note */}
-        <div className="mt-16 text-center">
-          <p className="text-sm text-[#84919C]">
-            Have a great idea?{" "}
-            <span className="font-semibold text-[#619DC6]">
-              Let's make it happen.
-            </span>
-          </p>
-        </div>
+        {!footer._hidden && (
+          <div className="mt-16 text-center">
+            <p className="text-sm text-[#84919C]">
+              {footer.text}{" "}
+              <span className="font-semibold text-[#619DC6]">
+                {footer.highlight}
+              </span>
+            </p>
+          </div>
+        )}
       </div>
     </main>
   );

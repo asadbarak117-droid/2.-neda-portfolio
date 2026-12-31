@@ -18,22 +18,19 @@ import {
 
 const router = Router();
 
-// Protect all skill management routes
-router.use(authenticateAdmin);
+// Local development only: allow Skills management without login.
+const localSkillsEditing =
+  process.env.SKILLS_LOCAL_EDIT === "true" &&
+  process.env.NODE_ENV === "development";
 
-// Create a skill
+if (!localSkillsEditing) {
+  router.use(authenticateAdmin);
+}
+
 router.post("/", validate(createSkillSchema), createSkill);
-
-// Get all skills
 router.get("/", getSkills);
-
-// Get one skill
 router.get("/:id", getSkillById);
-
-// Update a skill
 router.patch("/:id", validate(updateSkillSchema), updateSkill);
-
-// Delete a skill
 router.delete("/:id", deleteSkill);
 
 export default router;

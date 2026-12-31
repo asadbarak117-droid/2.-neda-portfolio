@@ -21,6 +21,31 @@ export const authenticateAdmin = async (
   next: NextFunction,
 ): Promise<void> => {
   try {
+    // Local development bypass only.
+    // Never enable this in production.
+    const isLocalDevelopment =
+      process.env.NODE_ENV === "development" &&
+      process.env.LOCAL_ADMIN_BYPASS === "true";
+
+    console.log("AUTH DEBUG:", {
+      nodeEnv: process.env.NODE_ENV,
+      localAdminBypass: process.env.LOCAL_ADMIN_BYPASS,
+      bypassEnabled: isLocalDevelopment,
+    });
+
+    if (isLocalDevelopment) {
+      req.admin = {
+        id: "local-development-admin",
+        fullName: "Local Development Admin",
+        email: "local@localhost",
+        role: "admin",
+      };
+
+      next();
+      return;
+    }
+
+    // Read authentication cookie
     const token = req.cookies?.[COOKIE_NAME];
 
     if (!token) {
@@ -28,6 +53,7 @@ export const authenticateAdmin = async (
       return;
     }
 
+    // Check JWT secret
     const secret = process.env.JWT_SECRET;
 
     if (!secret) {
@@ -36,6 +62,7 @@ export const authenticateAdmin = async (
 
     let payload: JwtPayload;
 
+    // Verify JWT
     try {
       const verified = jwt.verify(token, secret, {
         algorithms: ["HS256"],
@@ -53,7 +80,6 @@ export const authenticateAdmin = async (
 
       payload = verified;
 
-      // Backward compatibility for existing version-0 test tokens
       const tokenVersion = payload.tokenVersion ?? 0;
 
       if (
@@ -71,7 +97,7 @@ export const authenticateAdmin = async (
       return;
     }
 
-    // Read the current administrator and token version
+    // Get administrator from database
     const result = await pool.query(
       `
         SELECT
@@ -90,6 +116,7 @@ export const authenticateAdmin = async (
 
     const admin = result.rows[0];
 
+    // Check administrator status
     if (
       !admin ||
       !admin.is_active ||
@@ -100,7 +127,7 @@ export const authenticateAdmin = async (
       return;
     }
 
-    // Reject tokens issued before the latest logout
+    // Check token version
     const currentTokenVersion = Number(admin.token_version);
     const requestTokenVersion = payload.tokenVersion ?? 0;
 
@@ -113,7 +140,7 @@ export const authenticateAdmin = async (
       return;
     }
 
-    // Attach authenticated admin to request
+    // Attach administrator to request
     req.admin = {
       id: String(admin.id),
       fullName: admin.full_name,

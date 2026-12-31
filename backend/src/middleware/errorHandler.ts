@@ -27,15 +27,13 @@ export const errorHandler = (
     success: false,
     message: statusCode >= 500 ? "Internal Server Error" : error.message,
     ...(isDevelopment && {
-      debug: {
-        error: error.message,
-        code: error.code,
-        detail: error.detail,
-        hint: error.hint,
-        constraint: error.constraint,
-        table: error.table,
-        column: error.column,
-      },
+      error: error.message,
+      code: error.code,
+      detail: error.detail,
+      hint: error.hint,
+      constraint: error.constraint,
+      table: error.table,
+      column: error.column,
     }),
   });
 };
