@@ -457,57 +457,114 @@ function createItemTemplate(
   path = [],
 ) {
   const first = currentArray[0];
+  const nextNumber = String(currentArray.length + 1).padStart(2, "0");
 
-  // Special project template
+  // PROJECTS
   if (sectionKey === "projects" && path.join(".") === "items") {
     return {
+      icon: "BriefcaseBusiness",
       title: "New Project",
+      number: nextNumber,
       category: "WEB DEVELOPMENT PROJECT",
       description: "",
       technologies: ["React", "JavaScript", "Node.js"],
       link: "",
-      number: String(currentArray.length + 1).padStart(2, "0"),
-      icon: "BriefcaseBusiness",
       color: "#A6C8E2",
     };
   }
 
-  // Templates for other sections
+  // TECHNOLOGIES
+  if (path[path.length - 1] === "technologies") {
+    return "New Technology";
+  }
+
+  // SKILLS
+  if (path[path.length - 1] === "skills") {
+    return "New Skill";
+  }
+
+  // LANGUAGES
+  if (sectionKey === "languages" && path.join(".") === "languages") {
+    return {
+      language: "New Language",
+      level: "Beginner",
+    };
+  }
+
+  // STATS
+  if (path[path.length - 1] === "stats") {
+    return {
+      value: "New",
+      label: "New Label",
+    };
+  }
+
+  // SKILL GROUPS
+  if (sectionKey === "skills" && path.join(".") === "groups") {
+    return {
+      title: "New Skill Group",
+      icon: "Code2",
+      number: nextNumber,
+      color: "#A6C8E2",
+      skills: ["New Skill"],
+    };
+  }
+
+  // EDUCATION
+  if (sectionKey === "education" && path.join(".") === "items") {
+    return {
+      date: "CURRENT",
+      title: "New Education",
+      place: "Institution Name",
+      description: "",
+      status: "In Progress",
+      icon: "GraduationCap",
+      number: nextNumber,
+    };
+  }
+
+  // JOURNEY
+  if (sectionKey === "journey" && path.join(".") === "items") {
+    return {
+      title: "New Development Stage",
+      technologies: "",
+      description: "",
+      icon: "Code2",
+      color: "#A6C8E2",
+      number: nextNumber,
+    };
+  }
+
+  // INTERESTS
+  if (sectionKey === "interests" && path.join(".") === "items") {
+    return {
+      title: "New Interest",
+      icon: "Lightbulb",
+    };
+  }
+
+  // CAREER GOALS
+  if (sectionKey === "goals" && path.join(".") === "items") {
+    return {
+      icon: "Target",
+      title: "New Goal",
+      description: "",
+      number: nextNumber,
+    };
+  }
+
+  // DEFAULT STRING / NUMBER / BOOLEAN
   if (typeof first === "string") return "New Item";
   if (typeof first === "number") return 0;
   if (typeof first === "boolean") return false;
 
-  const templates = {
-    stats: {
-      value: "New",
-      label: "New label",
-    },
-
-    items: {
-      title: "New Item",
-      description: "",
-      icon: "Code2",
-      number: String(currentArray.length + 1).padStart(2, "0"),
-    },
-
-    groups: {
-      title: "New Group",
-      icon: "Code2",
-      number: String(currentArray.length + 1).padStart(2, "0"),
-      color: "#A6C8E2",
-      skills: ["New Skill"],
-    },
-
-    languages: {
-      language: "New Language",
-      level: "Level",
-    },
-
-    skills: "New Skill",
-    technologies: "New Technology",
+  // GENERAL OBJECT TEMPLATE
+  return {
+    title: "New Item",
+    description: "",
+    icon: "Code2",
+    number: nextNumber,
   };
-
-  return clone(templates[key] ?? templates.items);
 }
 
 function updateNestedValue(source, path, value) {
