@@ -15,10 +15,19 @@ import {
   getPublicPageBySlug,
 } from "../controllers/publicController";
 
+import {
+  getPublicWebsiteDesigns,
+  getPublicWebsiteDesignBySlug,
+} from "../controllers/projectPricingController";
+
 const router = Router();
 
 // Public website settings
 router.get("/site-settings", getPublicSiteSettings);
+
+// Public website designs and pricing
+router.get("/projects/pricing", getPublicWebsiteDesigns);
+router.get("/projects/pricing/:slug", getPublicWebsiteDesignBySlug);
 
 // Public projects
 router.get("/projects", getPublicProjects);

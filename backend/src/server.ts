@@ -19,6 +19,7 @@ import publicRoutes from "./routes/publicRoutes";
 import dashboardRoutes from "./routes/dashboardRoutes";
 import contactAdminRoutes from "./routes/contactAdminRoutes";
 import projectRoutes from "./routes/projectRoutes";
+import projectPricingRoutes from "./routes/projectPricingRoutes";
 import skillRoutes from "./routes/skillRoutes";
 import serviceRoutes from "./routes/serviceRoutes";
 import educationRoutes from "./routes/educationRoutes";
@@ -100,11 +101,20 @@ app.use("/api/auth", authRoutes);
 // Public Portfolio API
 app.use("/api/public", publicRoutes);
 
-// Protected Admin APIs
+// =========================================
+// PROTECTED ADMIN APIs
+// =========================================
+
 app.use("/api/admin/dashboard", dashboardRoutes);
 app.use("/api/admin/contact", contactAdminRoutes);
 
+// IMPORTANT: Pricing route must come before Projects route.
+// Otherwise "pricing" can be interpreted as a project ID.
+app.use("/api/admin/projects/pricing", projectPricingRoutes);
+
+// Projects API
 app.use("/api/admin/projects", projectRoutes);
+
 app.use("/api/admin/skills", skillRoutes);
 app.use("/api/admin/services", serviceRoutes);
 
@@ -121,18 +131,28 @@ app.use("/api/admin/site-settings", siteSettingsRoutes);
 app.use("/api/admin/pages", pageRoutes);
 app.use("/api/admin/page-sections", pageSectionRoutes);
 
+// =========================================
+// ERROR HANDLING
+// =========================================
+
 // 404 Handler
 app.use(notFound);
 
 // Global Error Handler
 app.use(errorHandler);
 
-// Start Server
+// =========================================
+// START SERVER
+// =========================================
+
 const server = app.listen(PORT, "0.0.0.0", () => {
   console.log(`Portfolio Backend running on port ${PORT}`);
 });
 
-// Graceful Shutdown
+// =========================================
+// GRACEFUL SHUTDOWN
+// =========================================
+
 let isShuttingDown = false;
 
 const shutdown = (signal: string): void => {
@@ -153,8 +173,6 @@ const shutdown = (signal: string): void => {
     if (error) {
       console.error("HTTP server shutdown error:", error);
       process.exitCode = 1;
-    } else {
-      console.log("HTTP server closed successfully.");
     }
 
     pool

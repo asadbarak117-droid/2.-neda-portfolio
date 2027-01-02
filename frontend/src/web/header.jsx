@@ -15,6 +15,7 @@ const C = {
 const navLinks = [
   { name: "Home", path: "/" },
   { name: "About Me", path: "/about" },
+  { name: "Projects", path: "/projects" },
   { name: "Contact", path: "/contact" },
 ];
 
@@ -128,6 +129,7 @@ function Header() {
                 {({ isActive }) => (
                   <>
                     {link.name}
+
                     {isActive && (
                       <motion.span
                         layoutId="activeNav"

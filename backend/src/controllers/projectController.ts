@@ -24,13 +24,15 @@ export const createProject = asyncHandler(
       summary,
       description,
       coverImageUrl,
-      liveUrl,
-      repositoryUrl,
       technologies = [],
       status = "draft",
       isFeatured = false,
       sortOrder = 0,
     } = req.body;
+
+    // Support both frontend naming conventions
+    const liveUrl = req.body.liveUrl ?? req.body.liveDemoUrl;
+    const repositoryUrl = req.body.repositoryUrl ?? req.body.githubUrl;
 
     const result = await pool.query(
       `
@@ -150,15 +152,22 @@ export const updateProject = asyncHandler(
       return sendError(res, "Invalid project ID.", 400);
     }
 
-    // Only these database columns can be updated
+    // Map frontend fields to database columns
     const fieldMap: Record<string, string> = {
       title: "title",
       slug: "slug",
       summary: "summary",
       description: "description",
       coverImageUrl: "cover_image_url",
+
+      // Live Demo URL
       liveUrl: "live_url",
+      liveDemoUrl: "live_url",
+
+      // GitHub Repository URL
       repositoryUrl: "repository_url",
+      githubUrl: "repository_url",
+
       technologies: "technologies",
       status: "status",
       isFeatured: "is_featured",
@@ -201,7 +210,7 @@ export const updateProject = asyncHandler(
       return sendError(res, "No valid fields provided for update.", 400);
     }
 
-    // Use a separate Boolean parameter for publication date
+    // Update publication date
     const shouldPublish = req.body.status === "published";
 
     values.push(shouldPublish);

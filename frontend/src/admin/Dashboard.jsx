@@ -7,15 +7,18 @@ import {
   Menu,
   X,
   LogOut,
+  FolderKanban,
 } from "lucide-react";
 
 import HomeManagement from "./HomeManagement";
 import AboutManagement from "./AboutManagement";
+import ProjectsManagement from "./ProjectsManagement";
 import ContactManagement from "./ContactManagement";
 
 const navigation = [
   { name: "Home", icon: Home },
   { name: "About", icon: UserRound },
+  { name: "Projects", icon: FolderKanban },
   { name: "Contact", icon: Mail },
   { name: "Admin", icon: ShieldCheck },
 ];
@@ -49,6 +52,9 @@ function Dashboard({ admin, onLogout }) {
 
       case "About":
         return <AboutManagement />;
+
+      case "Projects":
+        return <ProjectsManagement />;
 
       case "Contact":
         return <ContactManagement />;

@@ -5,6 +5,7 @@ import Header from "./web/header";
 import Home from "./web/home";
 import About from "./web/about";
 import Contact from "./web/contact";
+import Project from "./web/project";
 import WinterIntro from "./web/WinterIntro";
 
 import Dashboard from "./admin/Dashboard";
@@ -141,6 +142,7 @@ function App() {
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
+        <Route path="/projects" element={<Project />} />
         <Route path="/contact" element={<Contact />} />
       </Route>
 
